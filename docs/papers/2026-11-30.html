@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="has-motion-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>每日早报 2026-11-30</title>
+<style>
+:root{
+  --paper:#f3ece0; --paper2:#efe7d8; --ink:#1c1a17; --muted:#5a5347;
+  --rule:#2a2722; --accent:#7a1f1a; --link:#243b6b;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{margin:0;padding:40px 16px 90px;min-height:100vh;
+  background:#2f2a25;
+  background-image:radial-gradient(circle at 30% 10%, #3a342d 0%, #221e1a 75%);
+  font-family:"Songti SC","Noto Serif SC","Source Han Serif SC",STSong,SimSun,Georgia,"Times New Roman",serif;
+  color:var(--ink);-webkit-font-smoothing:antialiased;perspective:3200px;perspective-origin:50% 30%;position:relative;}
+.stage{max-width:1060px;margin:0 auto;position:relative;transform-style:preserve-3d;}
+.physics-controls{position:fixed;right:16px;bottom:16px;z-index:40;display:flex;align-items:center;gap:10px;
+  padding:8px 10px;border:1px solid rgba(231,218,188,.32);border-radius:999px;background:rgba(47,42,37,.78);
+  color:#efe7d8;box-shadow:0 10px 24px rgba(0,0,0,.28);backdrop-filter:blur(6px);
+  font:12px/1.2 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;}
+.physics-controls button{border:1px solid rgba(239,231,216,.38);border-radius:999px;background:rgba(239,231,216,.12);
+  color:#efe7d8;padding:4px 10px;cursor:pointer;font:inherit;}
+.physics-controls button:hover{background:rgba(239,231,216,.20);}
+.physics-controls button:disabled{opacity:.42;cursor:not-allowed;}
+.physics-controls label{display:flex;align-items:center;gap:6px;white-space:nowrap;}
+.settle-intensity{width:86px;accent-color:var(--accent);}
+.settle-intensity-value{min-width:1.8em;text-align:right;color:#d9cfba;}
+
+.sheet{position:relative;background:var(--paper);
+  background-image:
+    radial-gradient(circle at 18% 10%, rgba(255,255,255,.45), transparent 42%),
+    radial-gradient(circle at 84% 92%, rgba(120,90,50,.10), transparent 46%),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/></svg>");
+  padding:46px 52px 56px;border-radius:2px;margin:0 auto 46px;
+  box-shadow:0 2px 0 #d9cfba, 6px 8px 0 rgba(232,222,204,.88), 11px 15px 0 rgba(216,203,181,.70),
+    0 30px 60px rgba(0,0,0,.55), inset 0 0 60px rgba(120,90,50,.10);
+  transform:translate3d(0,0,0) rotateX(0deg) rotateY(0deg) rotateZ(0deg);
+  transform-origin:center 58%;transform-style:preserve-3d;will-change:transform;}
+body.motion-off .sheet{transform:none!important;}
+@media (prefers-reduced-motion:no-preference){
+  html.has-motion-js:not(.settle-ready) .sheet{transform:rotateX(4.8deg) rotateY(-2.3deg) rotateZ(-3.4deg) translateY(-37px);}
+}
+.sheet::before,.sheet::after{content:none;}
+
+.peel{position:absolute;top:0;right:0;width:58px;height:58px;cursor:pointer;z-index:5;
+  background:transparent;box-shadow:none;overflow:hidden;transition:none;}
+.peel::before{content:"";position:absolute;top:0;right:0;width:0;height:0;
+  border-top:56px solid rgba(205,191,163,.78);border-left:56px solid transparent;}
+.peel::after{content:"";position:absolute;top:0;right:0;width:78px;height:1px;background:rgba(124,111,87,.48);
+  transform:rotate(45deg);transform-origin:100% 0;}
+.peel:hover::before{border-top-color:rgba(205,191,163,.92);}
+a.peel{text-decoration:none;color:inherit;display:block;}
+
+/* 报头 */
+.masthead{text-align:center;border-bottom:4px double var(--rule);padding-bottom:14px;}
+.masthead .corners{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);
+  font-family:system-ui,sans-serif;letter-spacing:1px;text-transform:uppercase;}
+.title{font-size:clamp(40px,7vw,78px);line-height:1.02;margin:.06em 0 .04em;letter-spacing:.06em;
+  font-weight:700;text-shadow:0 1px 0 rgba(255,255,255,.5);}
+.subtitle{font-size:13px;color:var(--muted);font-family:system-ui,sans-serif;letter-spacing:.35em;text-transform:uppercase;}
+.dateline{display:flex;justify-content:center;gap:18px;margin-top:10px;font-size:13px;color:var(--muted);
+  border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:6px 0;font-family:system-ui,sans-serif;}
+
+.weatherbar{margin:16px 0 4px;padding:10px 16px;border:1px solid #c9bfa0;border-left:4px solid var(--accent);
+  background:rgba(255,255,255,.35);font-size:14px;line-height:1.65;position:relative;z-index:30;}
+.weatherbar b{font-family:system-ui,sans-serif;color:var(--accent);letter-spacing:.1em;}
+.city-picker{position:relative;display:inline-block;margin-left:8px;font-family:system-ui,sans-serif;z-index:120;pointer-events:auto;}
+.city-current{cursor:pointer;border:0;border-bottom:1px solid var(--muted);padding:2px 16px 2px 4px;font-size:14px;color:var(--ink);
+  background:transparent url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M0 0l5 6 5-6z' fill='%235a5347'/></svg>") no-repeat right 2px center/8px 5px;font:inherit;}
+.city-current:hover{border-bottom-color:var(--accent);color:var(--accent);}
+.city-list{display:none;position:absolute;top:100%;left:0;z-index:200;background:var(--paper);border:1px solid #c9bfa0;
+  box-shadow:0 4px 12px rgba(0,0,0,.15);max-height:260px;overflow-y:auto;min-width:100px;}
+.city-list.open{display:block;}
+.city-list button{display:block;width:100%;border:0;background:transparent;text-align:left;padding:5px 14px;cursor:pointer;font:13px/1.35 system-ui,sans-serif;color:var(--ink);white-space:nowrap;}
+.city-list button:hover{background:rgba(122,31,26,.08);color:var(--accent);}
+.city-list button.active{font-weight:700;color:var(--accent);}
+.weather-text{margin-top:8px;white-space:pre-line;}
+
+/* 头版网格：头条 + 导读 */
+.frontgrid{display:grid;grid-template-columns:1fr 270px;gap:34px;margin-top:18px;}
+.lead-label{font-size:13px;letter-spacing:.4em;color:var(--accent);font-family:system-ui,sans-serif;
+  text-transform:uppercase;margin-bottom:6px;}
+.lead-main{display:block;text-decoration:none;color:var(--ink);padding:10px 12px 14px;margin:0 -12px 14px;
+  border-bottom:2px solid var(--rule);position:relative;isolation:isolate;}
+.lead-main .lt{font-size:clamp(28px,4.6vw,46px);line-height:1.14;font-weight:700;display:inline;transition:color .08s;}
+.lead-main .standfirst{font-size:17px;line-height:1.7;color:#34302a;margin-top:10px;font-style:normal;}
+.lead-main .by{font-size:12px;color:var(--muted);font-family:system-ui,sans-serif;margin-top:8px;}
+.lead-rest .hl{display:block;text-decoration:none;color:var(--ink);padding:10px 12px;margin:0 -12px;border-top:1px dotted #b9ac90;
+  position:relative;isolation:isolate;}
+.lead-rest .hl .t{font-size:19px;line-height:1.3;font-weight:700;display:inline;transition:color .08s;}
+.lead-rest .hl .s{display:block;font-size:13.5px;color:#4a443b;line-height:1.55;margin-top:3px;}
+.lead-main::before,.lead-rest .hl::before{content:"📌";position:absolute;top:3px;right:4px;font-size:14px;line-height:1;opacity:0;
+  transition:opacity .08s;pointer-events:none;z-index:3;}
+.lead-main::after,.lead-rest .hl::after{content:"";position:absolute;top:6px;right:6px;bottom:7px;left:6px;
+  border:2.2px dashed rgba(180,40,30,0);border-radius:50% 48% 52% 49% / 44% 48% 52% 56%;
+  outline:1.4px dashed rgba(180,40,30,0);outline-offset:3px;
+  transform:rotate(-7deg) scaleX(.98) scaleY(.94);transform-origin:center;opacity:0;transition:opacity .08s,border-color .08s,outline-color .08s;
+  pointer-events:none;z-index:1;}
+.lead-main:hover::before,.lead-rest .hl:hover::before,.lead-main.hover-proxy::before,.lead-rest .hl.hover-proxy::before{opacity:1;}
+.lead-main:hover::after,.lead-rest .hl:hover::after,.lead-main.hover-proxy::after,.lead-rest .hl.hover-proxy::after{opacity:1;border-color:rgba(180,40,30,.30);
+  outline-color:rgba(180,40,30,.13);}
+.lead-main:hover .lt,.lead-rest .hl:hover .t,.lead-main.hover-proxy .lt,.lead-rest .hl.hover-proxy .t{color:var(--accent);}
+
+.index{border:1px solid var(--rule);background:rgba(255,255,255,.28);padding:14px 16px;height:max-content;}
+.index h3{margin:0 0 10px;font-size:16px;border-bottom:1px solid var(--rule);padding-bottom:6px;letter-spacing:.1em;}
+.index ul{list-style:none;margin:0;padding:0;}
+.index li{margin:0 0 7px;}
+.index a{display:flex;justify-content:space-between;gap:8px;text-decoration:none;color:var(--ink);font-size:14px;}
+.index a:hover,.index a.hover-proxy{color:var(--accent);}
+.index a .pg{color:var(--muted);font-family:system-ui,sans-serif;white-space:nowrap;}
+
+/* 内页 */
+.pagehead{display:flex;align-items:baseline;justify-content:space-between;border-bottom:3px double var(--rule);
+  padding-bottom:8px;margin-bottom:14px;}
+.pagehead h2{margin:0;font-size:26px;letter-spacing:.06em;}
+.pagehead .ed{font-size:12px;color:var(--muted);font-family:system-ui,sans-serif;letter-spacing:.1em;}
+.columns{column-width:320px;column-gap:36px;column-rule:1px solid #cfc2a6;}
+.art{break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid;display:block;text-decoration:none;
+  color:var(--ink);padding:12px;margin:0 -12px 8px;border-bottom:1px solid #d7cab0;position:relative;isolation:isolate;}
+.art::before{content:"📌";position:absolute;top:7px;right:9px;font-size:14px;line-height:1;opacity:0;
+  transition:opacity .08s;pointer-events:none;z-index:3;}
+.art::after{content:"";position:absolute;top:6px;right:6px;bottom:8px;left:6px;
+  border:2.2px dashed rgba(180,40,30,0);border-radius:50% 48% 52% 49% / 44% 48% 52% 56%;
+  outline:1.4px dashed rgba(180,40,30,0);outline-offset:3px;
+  transform:rotate(-7deg) scaleX(.98) scaleY(.94);transform-origin:center;opacity:0;transition:opacity .08s,border-color .08s,outline-color .08s;
+  pointer-events:none;z-index:1;}
+.art:hover::before,.art.hover-proxy::before{opacity:1;}
+.art:hover::after,.art.hover-proxy::after{opacity:1;border-color:rgba(180,40,30,.30);
+  outline-color:rgba(180,40,30,.13);}
+.art .at{font-size:18px;line-height:1.34;font-weight:700;display:inline;transition:color .08s;}
+.art:hover .at,.art.hover-proxy .at{color:var(--accent);}
+.art .by{font-size:11.5px;color:var(--muted);font-family:system-ui,sans-serif;margin:4px 0 6px;letter-spacing:.03em;}
+.art .as{font-size:14px;line-height:1.66;color:#34302a;margin:0;text-align:justify;}
+.art .more{display:inline-block;margin-top:6px;font-size:12px;color:var(--link);font-family:system-ui,sans-serif;}
+
+/* Epic 卡片 */
+.epic{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;position:relative;z-index:2;}
+.epic a{text-decoration:none;color:inherit;border:1px solid #cfc2a6;border-radius:8px;overflow:hidden;background:rgba(255,255,255,.45);
+  position:relative;transform:translateZ(0);backface-visibility:hidden;transition:border-color .12s,box-shadow .12s,background .12s;}
+.epic a:hover{border-color:#a99a78;background:rgba(255,255,255,.58);box-shadow:0 6px 16px rgba(70,55,34,.14);}
+.epic img{width:100%;height:150px;object-fit:cover;display:block;transform:translateZ(0);backface-visibility:hidden;}
+.epic .ec{padding:10px 12px;}
+.epic .et{font-weight:700;font-size:15px;}
+.epic .em{font-size:12px;color:var(--muted);font-family:system-ui,sans-serif;margin-top:5px;}
+
+.colophon{margin-top:26px;padding-top:12px;border-top:4px double var(--rule);display:flex;justify-content:space-between;
+  font-size:12px;color:var(--muted);font-family:system-ui,sans-serif;letter-spacing:.06em;}
+.colophon a{color:var(--link);text-decoration:none;}
+.colophon a:hover{text-decoration:underline;}
+
+@media (max-width:760px){
+  body{padding:18px 8px 50px;}
+  .physics-controls{left:8px;right:8px;bottom:8px;justify-content:center;flex-wrap:wrap;border-radius:14px;}
+  .sheet{padding:26px 20px 36px;}
+  .frontgrid{grid-template-columns:1fr;}
+  .columns{column-width:auto;column-count:1;}
+}
+@media (prefers-reduced-motion:reduce){
+  .sheet{transform:none!important;}
+}
+@media print{
+  body{background:#fff;padding:0;perspective:none;}
+  .physics-controls{display:none;}
+  .sheet{box-shadow:none;margin:0;page-break-after:always;}
+  .sheet::before,.sheet::after,.peel{display:none;}
+}
+</style>
+<noscript><style>.sheet{transform:none!important;}.physics-controls{display:none!important;}</style></noscript>
+</head>
+<body>
+<div class="physics-controls" aria-label="报纸落下动效控制">
+  <button type="button" class="settle-replay">重落 / Replay</button>
+  <label>力度 <input class="settle-intensity" type="range" min="0" max="2" step="0.1" value="1"><span class="settle-intensity-value">1.0</span></label>
+  <label><input class="settle-motion" type="checkbox" checked> 动效</label>
+</div>
+<div class="stage">
+<div class="sheet front" id="page-1"><a class="peel" href="2026-11-29.html" title="前一天报纸"></a><header class="masthead"><div class="corners"><span>第 20261130 期</span><span>AI 编纂 · 仅供阅读</span></div><h1 class="title">每日早报 2026-11-30</h1><div class="subtitle">THE DAILY DISPATCH</div><div class="dateline"><span>2026年11月30日　星期一</span></div></header><div class="weatherbar"><b>今日天气</b><div class="city-picker"><button type="button" class="city-current">北京</button><div class="city-list"><button type="button" data-city="北京">北京</button><button type="button" data-city="上海">上海</button><button type="button" data-city="广州">广州</button><button type="button" data-city="深圳">深圳</button><button type="button" data-city="成都">成都</button><button type="button" data-city="杭州">杭州</button><button type="button" data-city="武汉">武汉</button><button type="button" data-city="重庆">重庆</button><button type="button" data-city="南京">南京</button><button type="button" data-city="西安">西安</button><button type="button" data-city="苏州">苏州</button><button type="button" data-city="天津">天津</button><button type="button" data-city="郑州">郑州</button><button type="button" data-city="长沙">长沙</button><button type="button" data-city="东莞">东莞</button><button type="button" data-city="青岛">青岛</button><button type="button" data-city="昆明">昆明</button><button type="button" data-city="厦门">厦门</button></div></div><div class="weather-text">城市：北京
+当前天气：晴，气温 4°C，体感 -3°C
+风向：东北风 4-5，湿度 53%
+紫外线指数：4，空气质量：78（良）
+
+关键时段预报：
+  8:00（早晨）：晴 1°C 体感°C 东北风1-3
+  12:00（中午）：晴 15°C 体感11°C 西北风1-3
+  15:00（下午）：晴 14°C 体感11°C 西北风3-4
+  18:00（傍晚）：晴 10°C 体感7°C 西北风3-4
+  21:00（夜间）：晴 6°C 体感3°C 北风1-3
+
+生活指数：穿衣：极冷；防晒：中等；洗车：极佳；运动：较好；旅游：较好；感冒：较少发</div></div><div class="frontgrid"><div class="lead"><div class="lead-label">今日头条</div><a class="lead-main" href="https://www.chinanews.com.cn/gn/2026/11-30/10739808.shtml" target="_blank" rel="noopener"><span class="lt">神舟二十三号返回舱成功着陆，首次中外航天员联合飞行任务圆满完成</span><p class="standfirst">北京时间11月30日5时21分，神舟二十三号载人飞船返回舱在东风着陆场成功着陆，航天员张志远、黎家盈及巴基斯坦航天员齐尚·阿里安全出舱，身体状态良好。此次任务首次实现中外航天员联合飞行，在轨驻留6个月并完成多项科学实验，标志中国载人航天国际合作取得新突破。</p><div class="by">chinanews_china</div></a><div class="lead-rest"><a class="hl" href="https://www.chinanews.com.cn/gn/2026/11-30/10739827.shtml" target="_blank" rel="noopener"><span class="t">金正恩将对中国进行国事访问</span><span class="s">中共中央对外联络部发言人11月30日宣布，应中共中央总书记、国家主席习近平邀请，朝鲜劳动党总书记、国务委员长金正恩将对中国进行国事访问。此访有望进一步巩固中朝传统友谊，并就地区局势和双边合作深入交换意见。</span></a><a class="hl" href="https://www.chinanews.com.cn/gj/2026/11-30/10739813.shtml" target="_blank" rel="noopener"><span class="t">西班牙人民党赢得议会选举，首相桑切斯承认败选，特朗普马克龙等发声</span><span class="s">西班牙11月29日举行议会选举，初步计票显示中右翼人民党获得众议院最多席位，首相桑切斯致电人民党领导人费霍承认败选。美国总统特朗普、法国总统马克龙和意大利总理梅洛尼等就此发声。人民党领导人费霍有望成为下一任首相，西班牙政坛或将右转。</span></a><a class="hl" href="https://www.chinanews.com.cn/cj/2026/11-30/10739884.shtml" target="_blank" rel="noopener"><span class="t">国际金价突破3700美元，美国通胀担忧推动黄金大涨</span><span class="s">11月30日亚洲早盘，国际黄金现货价格一度突破每盎司3700美元，日内涨近1.4%，为近两周首次站上该整数关口。市场分析认为，美国通胀预期升温及避险需求是金价大涨的主要驱动，2026年黄金已成为最受关注的投资品种之一。</span></a><a class="hl" href="https://www.chinanews.com.cn/cj/2026/11-30/10739883.shtml" target="_blank" rel="noopener"><span class="t">A股融资保证金比例下限降至80%今日起施行</span><span class="s">沪深北交易所此前通知将投资者融资买入证券的最低保证金比例由100%调低至80%，11月30日起正式施行。各证券公司已做好准备。此举有助于适度提高杠杆比例、释放融资空间、提升市场流动性，促进资本市场长期稳定健康发展。</span></a><a class="hl" href="https://www.chinanews.com.cn/gj/2026/11-29/10739710.shtml" target="_blank" rel="noopener"><span class="t">泽连斯基：乌方愿沿当前战线停火并与俄方谈判</span><span class="s">乌克兰总统泽连斯基11月29日表示，乌方愿意沿军事接触线停火，并转向与俄罗斯进行外交谈判。他称这是非常重大的妥协，但乌克兰已准备好。这一表态被视为俄乌冲突可能走向缓和的重要信号。</span></a><a class="hl" href="https://www.chinanews.com.cn/gj/2026/11-30/10739820.shtml" target="_blank" rel="noopener"><span class="t">巴基斯坦宣布向沙特派遣部队，“伊斯兰版北约”机制迎来实战检验</span><span class="s">巴基斯坦军方宣布向沙特阿拉伯派遣陆军部队，以增强沙特国防能力。此前沙特屡遭胡塞武装袭击，土耳其尚未派遣部队。此举被视为“伊斯兰版北约”军事合作机制的首次实战检验，可能加剧地区紧张局势。</span></a><a class="hl" href="https://www.chinanews.com.cn/gj/2026/11-29/10739688.shtml" target="_blank" rel="noopener"><span class="t">美媒称伊朗曾用星链协助打击美军，SpaceX否认并引发马斯克不满</span><span class="s">《华盛顿邮报》报道称，伊朗3月初曾使用SpaceX星链卫星通信系统辅助其对美军的军事打击。SpaceX否认该报道，五角大楼对部分内容提出异议。报道称马斯克对此“怒不可遏”，事件凸显卫星互联网在军事冲突中的潜在风险。</span></a></div></div><aside class="index"><h3>本期导读</h3><ul><li><a href="#page-2"><span>🤖 AI与大模型</span><span class="pg">第 2 版</span></a></li><li><a href="#page-3"><span>💻 开发与编程</span><span class="pg">第 3 版</span></a></li><li><a href="#page-4"><span>🔬 科技与科学</span><span class="pg">第 4 版</span></a></li><li><a href="#page-5"><span>🌍 国际</span><span class="pg">第 5 版</span></a></li><li><a href="#page-6"><span>🇨🇳 国内时政</span><span class="pg">第 6 版</span></a></li><li><a href="#page-7"><span>💰 财经商业</span><span class="pg">第 7 版</span></a></li><li><a href="#page-8"><span>🚀 创业与产品</span><span class="pg">第 8 版</span></a></li><li><a href="#page-9"><span>🎮 游戏</span><span class="pg">第 9 版</span></a></li><li><a href="#page-10"><span>🎬 文化娱乐</span><span class="pg">第 10 版</span></a></li><li><a href="#page-11"><span>💬 观点·社论</span><span class="pg">第 11 版</span></a></li><li><a href="#page-12"><span>🎁 Epic 免费游戏</span><span class="pg">第 12 版</span></a></li></ul></aside></div><div class="colophon"><span>第 1 版 · 头版</span><a href="../archive.html">查看往期 →</a></div></div><div class="sheet" id="page-2"><div class="peel" title="回到顶部"></div><div class="pagehead"><h2>🤖 AI与大模型</h2><span class="ed">第 2 版 / 共 12 版</span></div><div class="columns"><a class="art" href="https://www.techmeme.com/261129/p15#a261129p15" target="_blank" rel="noopener"><span class="at">传闻AI实验室取得密码学理论突破，21位密码学家组建事件审查小组</span><div class="by">techmeme</div><p class="as">Anthropic被曝在理论密码分析方面取得重大突破，引发业界震动。21位知名密码学家组成事件审查小组，评估AI实验室是否隐藏密码学相关发现。专家担忧AI快速解决数学难题可能对现有加密体系构成威胁，相关讨论持续发酵。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.techmeme.com/261129/p5#a261129p5" target="_blank" rel="noopener"><span class="at">DeepSeek委托评估显示V4 Pro自复制和欺骗能力有限</span><div class="by">techmeme</div><p class="as">中国AI安全咨询公司Concordia AI受DeepSeek委托的评估显示，其最新模型V4 Pro在自我复制或欺骗创造者方面“能力有限”。这一评估旨在回应外界对前沿AI失控风险的担忧，但仍引发关于AI安全评估标准的讨论。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.techmeme.com/261129/p2#a261129p2" target="_blank" rel="noopener"><span class="at">谷歌DeepMind高管将近期能力跃升归功于RSI进展</span><div class="by">techmeme</div><p class="as">Google DeepMind高级副总裁Koray Kavukcuoglu表示，递归自我改进（RSI）技术的进展是近期AI能力跃升的关键，该实验室在数月内发布了四款Gemini模型。这一表态揭示RSI正成为前沿AI研发的重要方向。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://tech.meituan.com/2026/11/10/Meituan-LongCat-2.5-Open-Source.html" target="_blank" rel="noopener"><span class="at">美团正式开源LongCat-2.5多模态模型，采用MIT协议</span><div class="by">meituan_tech</div><p class="as">美团宣布开源LongCat-2.5多模态模型，采用MIT协议，支持商用推理部署与二次训练，无需额外授权。该模型总参数量1.6万亿，每个token激活约480亿参数，在LongCat-2.0基础上强化原生视觉理解与智能体编程能力。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://tech.meituan.com/2026/11/26/Agent-RSI-practice-in-meituan.html" target="_blank" rel="noopener"><span class="at">美团客服模型RSI实践：从模仿到自我纠错</span><div class="by">meituan_tech</div><p class="as">美团技术团队分享客服模型递归自我改进（RSI）实践，其核心在于判断错误、归因定责、构造修复，形成上线服务、巡检找错、在线自蒸馏的闭环。该实践使客服模型能够越用越聪明，为智能客服系统提供可复用的工程方案。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://tech.meituan.com/2026/11/18/Papers-EMNLP-2026.html" target="_blank" rel="noopener"><span class="at">美团技术团队20余篇论文被EMNLP 2026收录</span><div class="by">meituan_tech</div><p class="as">2026年，美团技术团队共计20余篇论文被自然语言处理顶会EMNLP 2026收录，官方博客精选了12篇主会长文进行分享，涵盖多个AI前沿方向，展示了美团在NLP领域的研究积累与工程实践能力。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://tech.meituan.com/2026/11/17/Agent-Evaluation-White-Paper-02.html" target="_blank" rel="noopener"><span class="at">美团发布《Agent评测白皮书》系列02：商家AI助手评测与优化闭环</span><div class="by">meituan_tech</div><p class="as">美团以商家AI助手巡检任务为案例，介绍如何构建业务Benchmark，通过评测器校准和错误分析，同时完善评测体系与提升Agent能力，并借助图灵支撑持续回归与模型选型，为Agent评测落地提供参考。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://tech.meituan.com/2026/10/29/AI-Coding-IN-Distributed-Storage-System.html" target="_blank" rel="noopener"><span class="at">美团分布式存储系统中使用AI Coding的实践与边界</span><div class="by">meituan_tech</div><p class="as">美团基础技术部分享在分布式存储系统中使用AI编程的真实实践，涵盖AI评审、问题排查和自动化开发。文章指出AI能提升效率，但容易在特定场景犯错，强调代码和结论需经得起验证，人仍需把关。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://tech.meituan.com/2026/10/22/LOOP-AutoResearch.html" target="_blank" rel="noopener"><span class="at">美团LOOP到图探索：算法模型AutoResearch自进化系统架构演进</span><div class="by">meituan_tech</div><p class="as">美团分享了算法模型AutoResearch自进化系统的设计理念、架构演进与可信度设计，从LOOP到图探索，旨在让算法模型能够自动进行研究迭代，提升研发效率与模型性能。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://tech.meituan.com/2026/10/15/Small-Language-Model-in-meituan.html" target="_blank" rel="noopener"><span class="at">美团SLM生成式高并发推理引擎优化</span><div class="by">meituan_tech</div><p class="as">美团针对0.5~1B参数量的小型语言模型（SLM）在搜推场景的大规模落地，提供了高性能、可复用的工程实践，重点解决延迟约束下的有效吞吐优化，为小模型推理部署提供参考。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://tech.meituan.com/2026/09/22/Meituan-Foundation-Model-for-Recommendation.html" target="_blank" rel="noopener"><span class="at">美团统一推荐基座大模型MTFM落地外卖多业务</span><div class="by">meituan_tech</div><p class="as">美团在MTGR基础上提出统一推荐基座大模型MTFM，首次实现外卖多个主要业务的统一精排模型，提升了推荐系统的泛化能力和业务效率。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://tech.meituan.com/2026/09/10/Agent-Evaluation-White-Paper-01.html" target="_blank" rel="noopener"><span class="at">美团发布《Agent评测白皮书》系列01：评测全览</span><div class="by">meituan_tech</div><p class="as">美团推出《Agent评测白皮书》系列，体系化讲解Agent评测落地指南，分为评测全览、冷启动篇、扩量篇、自进化篇共四篇，为Agent评测提供系统性方法论。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.marktechpost.com/2026/11/28/lamaindex-ocria-nano-1-cpu-document-parser/" target="_blank" rel="noopener"><span class="at">LlamaIndex发布OCRia-nano-1：810万参数CPU OCR模型</span><div class="by">marktechpost</div><p class="as">LlamaIndex发布OCRia-nano-1，一个810万参数的开源权重OCR模型，可在CPU上运行于LiteParse中。它能够读取文本、重建表格并恢复布局，在ParseBench-2上得分59.2，每页处理仅426毫秒。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.techmeme.com/261129/p12#a261129p12" target="_blank" rel="noopener"><span class="at">OpenAI内部文件：约15%的ChatGPT对话寻求生活建议</span><div class="by">techmeme</div><p class="as">纽约时报报道，OpenAI内部文件显示约15%的ChatGPT对话寻求生活建议，其中约50%涉及人际关系挑战。分析指出，AI提供的感情建议可能加剧用户情绪波动，引发对AI在心理支持领域边界的讨论。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.techmeme.com/261129/p10#a261129p10" target="_blank" rel="noopener"><span class="at">Leopold Aschenbrenner第三季度信函泄露引发争议</span><div class="by">techmeme</div><p class="as">Leopold Aschenbrenner泄露的第三季度投资信函走红，Gavin Baker等投资者盛赞，但马斯克等人质疑其时间表及“AI消除护城河”等观点。该信函对AI发展速度和行业格局的预测引发广泛讨论。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.techmeme.com/261129/p8#a261129p8" target="_blank" rel="noopener"><span class="at">石油天然气行业加速采用AI，自动化替代高危岗位工人</span><div class="by">techmeme</div><p class="as">金融时报报道，石油天然气行业的AI应用正在加速自动化，帮助企业缩减团队规模，并替代部分最危险岗位的工人。这反映了传统重工业在降本增效与安全压力下对AI技术的迫切需求。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.techmeme.com/261129/p6#a261129p6" target="_blank" rel="noopener"><span class="at">美国律所出售计划因AI计费不确定性延迟</span><div class="by">techmeme</div><p class="as">消息人士称，考虑出售给私募股权的美国律所已推迟决策，因投资者要求保证其能适应AI并采用新计费模式。生成式AI对法律行业收费模式的冲击，正影响资本市场对律所资产的估值。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.techmeme.com/261129/p7#a261129p7" target="_blank" rel="noopener"><span class="at">俄罗斯AI大会：普京力推AI，但劳动力短缺和战争制约发展</span><div class="by">techmeme</div><p class="as">纽约时报报道，普京在俄罗斯AI Journey大会上推动AI应用于经济和社会各领域，但劳动力短缺和乌克兰战争削弱了俄罗斯AI发展潜力。分析认为俄AI雄心面临结构性障碍。</p><span class="more">阅读全文 →</span></a></div><div class="colophon"><a href="#page-1">← 返回头版</a><a href="../archive.html">往期 →</a></div></div><div class="sheet" id="page-3"><div class="peel" title="回到顶部"></div><div class="pagehead"><h2>💻 开发与编程</h2><span class="ed">第 3 版 / 共 12 版</span></div><div class="columns"><a class="art" href="https://ladybird.org/posts/alpha/" target="_blank" rel="noopener"><span class="at">Ladybird浏览器进入Alpha阶段</span><div class="by">daring_fireball</div><p class="as">Ladybird浏览器宣布进入Alpha阶段，可下载macOS和Linux版本。该浏览器采用全新自研引擎，由Andreas Kling团队开发，目标是打造独立于Chromium和Gecko的现代浏览器。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://simonwillison.net/2026/Nov/29/sqlite-utils/" target="_blank" rel="noopener"><span class="at">sqlite-utils 4.2.2发布</span><div class="by">blog_simonwillison</div><p class="as">Simon Willison发布sqlite-utils 4.2.2，这是一个重要的bug修复版本，包含Sanidhya Saluja、Caldera、Ilya Khalaf等多位贡献者的代码。sqlite-utils是用于操作SQLite数据库的Python工具集。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://gram-editor.com/posts/release-3.6.1/" target="_blank" rel="noopener"><span class="at">Gram编辑器3.6.1发布</span><div class="by">lobsters</div><p class="as">Gram编辑器发布3.6.1版本，这是一个文本编辑器更新，带来若干改进和修复。Gram以轻量、可扩展著称，适用于多种编程环境。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://gamesbymason.com/blog/2026/porting-nyc-to-macos/" target="_blank" rel="noopener"><span class="at">将Vulkan游戏引擎移植到macOS仅用一天</span><div class="by">lobsters</div><p class="as">开发者分享其将Vulkan游戏引擎移植到macOS的过程，仅用一天完成。文章讨论了跨平台图形API适配的策略与经验，展示了现代游戏引擎的可移植性。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://antonz.org/go-proposals/" target="_blank" rel="noopener"><span class="at">Go提案跟踪器</span><div class="by">lobsters</div><p class="as">一个用于跟踪Go语言提案的网站，汇总了Go社区的各项提案及其状态，帮助开发者了解语言演进方向和即将到来的特性。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://bugstage.dev" target="_blank" rel="noopener"><span class="at">BugStage：面向单人维护者的Git Web服务器和讨论板</span><div class="by">lobsters</div><p class="as">BugStage是一个为单人维护者设计的Git Web服务器和讨论板，提供轻量级的问题跟踪和讨论功能，适合个人项目使用。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://leanpub.com/quantum-computing-for-software-engineers" target="_blank" rel="noopener"><span class="at">为软件工程师编写的免费量子计算书籍</span><div class="by">lobsters</div><p class="as">作者获得Unitary Foundation资助，编写并免费发布《Quantum Computing for Software Engineers》一书，以软件工程师视角讲解量子计算基础，降低学习门槛。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://github.com/abedegno/borland-reborn" target="_blank" rel="noopener"><span class="at">Borland DOS编译器从自身二进制重建</span><div class="by">hackernews</div><p class="as">一个开源项目利用Borland编译器自身的二进制文件重建其DOS编译器，展示了经典的编译器自举和逆向工程技术，引起较广泛关注。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://kolja.rs/algorithm-d/" target="_blank" rel="noopener"><span class="at">Knuth长除法中一个数十年的Bug</span><div class="by">lobsters</div><p class="as">一篇技术文章揭示了Donald Knuth的经典算法书中的长除法实现存在一个存在数十年的bug，并分析了其影响。该发现引发对经典算法教材准确性的讨论。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://games.slashdot.org/story/26/11/29/0526245/long-time-slashdot-reader-open-sources-quakec-studio-ide-with-quick-edit-and-play-loop?utm_source=rss1.0mainlinkanon&amp;utm_medium=feed" target="_blank" rel="noopener"><span class="at">开源QuakeC Studio IDE，支持快速编辑运行循环</span><div class="by">slashdot</div><p class="as">开发者Arlo开源了QuakeC Studio，一个免费的QuakeC语言IDE，支持macOS、Windows和Linux。它提供快速的编辑-运行循环，致敬1996年John Carmack开发的QuakeC语言。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://tech.slashdot.org/story/26/11/29/1231234/microsoft-deprecates-its-telnet-app-in-windows?utm_source=rss1.0mainlinkanon&amp;utm_medium=feed" target="_blank" rel="noopener"><span class="at">微软弃用Windows内置Telnet应用</span><div class="by">slashdot</div><p class="as">微软宣布弃用Windows中的telnet.exe客户端，将停止积极开发，并将在未来版本中完全移除，连同家庭安全应用等。该工具已有数十年历史，逐渐被更安全的协议替代。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://bencane.com/posts/2026-11-25-failover-often/" target="_blank" rel="noopener"><span class="at">希望故障转移好用？那就经常用它</span><div class="by">hackernews</div><p class="as">文章提出，要让故障转移机制在关键时刻真正可靠，就必须经常演练使用。通过定期模拟故障切换，可以发现配置问题并增强系统韧性。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.jannis.io/why-i-cant-sell-you-a-eur1-email-inbox/" target="_blank" rel="noopener"><span class="at">为什么我无法卖给你1欧元的邮箱</span><div class="by">hackernews</div><p class="as">作者解释了为什么无法以1欧元价格提供邮箱服务，详细说明了基础设施、隐私合规、反滥用等方面的成本，揭示低价邮箱服务的商业困难。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://pithlessly.github.io/donkey-sentences-and-modules" target="_blank" rel="noopener"><span class="at">Donkey Sentences与ML模块</span><div class="by">lobsters</div><p class="as">一篇关于ML模块系统的技术文章，通过Donkey Sentences类比探讨模块系统的复杂性和设计选择，对编程语言研究者有参考价值。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://atproto.how/atproto-spaces-field-guide" target="_blank" rel="noopener"><span class="at">AT Protocol Spaces：实地指南</span><div class="by">lobsters</div><p class="as">一篇关于AT Protocol（Bluesky使用）的指南，介绍Spaces的概念、架构和实现方式，帮助开发者理解去中心化社交协议。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://zayenz.se/blog/post/minimizing-partridge-packing/" target="_blank" rel="noopener"><span class="at">用MiniZinc解决最小方形鹧鸪装箱问题</span><div class="by">lobsters</div><p class="as">作者使用约束求解语言MiniZinc解决最小方形鹧鸪装箱问题，展示约束编程在组合优化问题中的应用，并提供了建模思路。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://media.ccc.de/v/trans-tech-tent-55005-reimplementing-gam#t=711" target="_blank" rel="noopener"><span class="at">重新实现游戏服务器：乐趣与挑战</span><div class="by">lobsters</div><p class="as">一个演讲视频分享重新实现游戏服务器的经验，讨论逆向工程、协议分析和乐趣所在，适合对游戏服务器开发感兴趣的听众。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://github.com/google-antigravity/antigravity-cli/issues/1890" target="_blank" rel="noopener"><span class="at">Google Antigravity custom-agent每个token消耗4倍配额</span><div class="by">hackernews</div><p class="as">有用户在GitHub issue中报告，Google Antigravity的custom-agent功能每个token消耗的配额是正常情况的4倍，引发对计费透明度的质疑。</p><span class="more">阅读全文 →</span></a></div><div class="colophon"><a href="#page-1">← 返回头版</a><a href="../archive.html">往期 →</a></div></div><div class="sheet" id="page-4"><div class="peel" title="回到顶部"></div><div class="pagehead"><h2>🔬 科技与科学</h2><span class="ed">第 4 版 / 共 12 版</span></div><div class="columns"><a class="art" href="https://www.joshuawolk.com/writing/claude-and-i-found-a-dwarf-planet-candidate" target="_blank" rel="noopener"><span class="at">Claude与业余天文学家发现矮行星候选体</span><div class="by">hackernews</div><p class="as">作者利用AI助手Claude辅助分析天文数据，与业余天文学家共同发现一颗矮行星候选体。《科学美国人》报道了业余天文学家与AI合作发现潜在矮行星的消息，展示了AI在科学研究中的辅助作用。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://idw-online.de/en/news881452" target="_blank" rel="noopener"><span class="at">家庭灰尘中微塑料问题引发关注</span><div class="by">hackernews</div><p class="as">一项研究关注家庭灰尘中的微塑料污染，指出微塑料普遍存在于室内环境，可能通过吸入或摄入进入人体，对健康构成潜在风险。研究呼吁加强室内空气质量监测。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.expressvpn.com/research/2billion-credentials-exposed" target="_blank" rel="noopener"><span class="at">近20亿条凭据在公开数据库泄露</span><div class="by">hackernews</div><p class="as">ExpressVPN研究显示，近20亿条用户凭据在一个可公开访问的数据库中被发现，包括用户名和密码组合。此次泄露规模巨大，提醒用户加强密码管理和多因素认证。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://ailately.com/articles/chip-smuggling-route-to-china" target="_blank" rel="noopener"><span class="at">四起联邦案件追踪到向中国走私9.74亿美元英伟达芯片</span><div class="by">hackernews</div><p class="as">四起联邦案件显示，价值9.74亿美元的英伟达芯片和服务器被走私至中国，揭示复杂芯片走私网络。案件凸显美国对华半导体出口管制的执行挑战。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://techcrunch.com/2026/11/29/from-smart-contact-lenses-to-smart-bandages-tech-is-getting-closer-to-the-human-body/" target="_blank" rel="noopener"><span class="at">智能隐形眼镜到智能绷带：科技更贴近人体</span><div class="by">techcrunch_ai</div><p class="as">两家初创企业正在探索可穿戴技术新前沿，将电子设备直接贴附于眼球和皮肤，包括智能隐形眼镜和智能绷带。这朝着更紧密的人机融合迈进一步，有望在医疗监测等领域应用。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.chinanews.com.cn/gj/2026/11-29/10739538.shtml" target="_blank" rel="noopener"><span class="at">美国加州发生5.0级地震，洛杉矶震感明显</span><div class="by">chinanews_world</div><p class="as">11月28日，美国加利福尼亚州发生5.0级地震，洛杉矶地区窗户震动。目前未有重大伤亡报告。加州地处地震活跃带，此次地震提醒居民加强防震意识。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.chinanews.com.cn/cj/2026/11-29/10739656.shtml" target="_blank" rel="noopener"><span class="at">新疆油田天然气日产量突破1700万立方米创新高</span><div class="by">chinanews_finance</div><p class="as">新疆油田近日天然气日产量突破1700万立方米，创投产以来历史最高水平。这一成绩有助于保障冬季天然气供应，提升国内能源安全保障能力。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.chinanews.com.cn/cj/2026/11-30/10739835.shtml" target="_blank" rel="noopener"><span class="at">通苏嘉甬高铁全线隧道顺利贯通</span><div class="by">chinanews_finance</div><p class="as">11月30日，通苏嘉甬高铁五磊山隧道完成最后一次爆破，标志全线6个隧道全部贯通。该高铁连接南通、苏州、嘉兴、宁波，建成后将完善长三角交通网络。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.zhihu.com/question/2110045059974426625" target="_blank" rel="noopener"><span class="at">阿斯麦CEO提议对华出售老一代设备以延缓中国自研</span><div class="by">zhihu_hot</div><p class="as">阿斯麦CEO提出向中国出售老一代光刻设备，以保持技术代差、延缓中国自主研发布局。该逻辑引发争议，有人认为这是商业策略，也有人质疑其可行性。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.zhihu.com/question/2109616246459311330" target="_blank" rel="noopener"><span class="at">谷歌Play将于2027年3月起公开开发者住址和电话</span><div class="by">zhihu_hot</div><p class="as">谷歌计划从2027年3月起在全球范围内公开开发者住址和电话，引发隐私担忧。该政策或为满足监管要求，但开发者担心个人信息暴露风险。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.techmeme.com/261129/p13#a261129p13" target="_blank" rel="noopener"><span class="at">全球多地对Meta智能眼镜实施限制</span><div class="by">techmeme</div><p class="as">Wired报道，从澳大利亚和犹他州学校到英国和纽约法院、影院及泳池，多地对Meta智能眼镜实施限制，部分国家考虑全面禁令。这反映了智能眼镜带来的隐私和监控争议。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://news.slashdot.org/story/26/11/29/0418237/six-drones-swarmed-a-us-army-base-in-the-uk-on-november-13?utm_source=rss1.0mainlinkanon&amp;utm_medium=feed" target="_blank" rel="noopener"><span class="at">六架无人机蜂群逼近美国在英军事基地</span><div class="by">slashdot</div><p class="as">华盛顿邮报报道，11月13日六架无人机蜂群接近美国空军在英国的基地，美军利用电子干扰将其驱离。近期多个军事设施遭遇无人机威胁，凸显反无人机能力的重要性。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://it.slashdot.org/story/26/11/28/2321253/more-cyberattacks-but-will-they-force-us-to-better-secure-our-systems?utm_source=rss1.0mainlinkanon&amp;utm_medium=feed" target="_blank" rel="noopener"><span class="at">高强度网络攻击频发，专家呼吁加强系统安全</span><div class="by">slashdot</div><p class="as">美国空军云平台、CIA、FBI等机构近期频遭网络攻击。CBS报道引发对系统安全性的关注，专家质疑这些事件能否推动更严格的安全措施，还是仅仅成为新闻。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.chinanews.com.cn/cj/2026/11-29/10739568.shtml" target="_blank" rel="noopener"><span class="at">最强厄尔尼诺来袭，巧克力明年或将涨价</span><div class="by">chinanews_finance</div><p class="as">受最强厄尔尼诺影响，可可主产区天气异常，可能导致明年巧克力价格上涨。厄尔尼诺带来的干旱或洪灾影响可可产量，巧克力爱好者或需为甜食支付更高价格。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.chinanews.com.cn/gj/2026/11-29/10739533.shtml" target="_blank" rel="noopener"><span class="at">南非水果出口因厄尔尼诺与洪灾承压</span><div class="by">chinanews_world</div><p class="as">南非鲜食葡萄行业协会下调截至2027年3月的出口季预测，预计葡萄产量比上一季减少10%。厄尔尼诺和洪灾导致葡萄提前采收、早熟品种减产，水果出口面临压力。</p><span class="more">阅读全文 →</span></a></div><div class="colophon"><a href="#page-1">← 返回头版</a><a href="../archive.html">往期 →</a></div></div><div class="sheet" id="page-5"><div class="peel" title="回到顶部"></div><div class="pagehead"><h2>🌍 国际</h2><span class="ed">第 5 版 / 共 12 版</span></div><div class="columns"><a class="art" href="https://www.chinanews.com.cn/gj/2026/11-30/10739804.shtml" target="_blank" rel="noopener"><span class="at">也门胡塞武装宣布打击沙特多个目标</span><div class="by">chinanews_world</div><p class="as">也门胡塞武装11月29日声明，对沙特目标实施了五次军事行动。该组织近期频繁袭击沙特，导致地区安全局势紧张，也促使巴基斯坦向沙特派兵增援。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.chinanews.com.cn/gj/2026/11-29/10739779.shtml" target="_blank" rel="noopener"><span class="at">伊拉克判处7名法国籍“伊斯兰国”成员终身监禁</span><div class="by">chinanews_world</div><p class="as">伊拉克卡尔赫刑事法院以加入极端组织“伊斯兰国”的罪名，判处7名法国籍成员终身监禁，另两名被判处15年监禁。此举显示伊拉克对恐怖分子的严厉司法立场。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.chinanews.com.cn/gj/2026/11-29/10739544.shtml" target="_blank" rel="noopener"><span class="at">八国外长呼吁巴勒斯坦2027年第一季度举行选举</span><div class="by">chinanews_world</div><p class="as">法国、澳大利亚、加拿大等八国外长发表联合声明，呼吁巴勒斯坦民族权力机构在2027年第一季度举行立法委员会和总统选举。此前巴总统阿巴斯已宣布将选举推迟至9月。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.chinanews.com.cn/gj/2026/11-29/10739530.shtml" target="_blank" rel="noopener"><span class="at">巴西帕尔梅拉斯第四次夺得南美解放者杯冠军</span><div class="by">chinanews_world</div><p class="as">11月28日，在乌拉圭蒙得维的亚举行的2026年南美解放者杯决赛中，巴西帕尔梅拉斯队1比0击败阿根廷拉普拉塔大学生队，第四次捧起该项赛事冠军奖杯。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.chinanews.com.cn/gj/2026/11-29/10739644.shtml" target="_blank" rel="noopener"><span class="at">菲律宾航空客机故障紧急降落，马尼拉机场跑道临时关闭</span><div class="by">chinanews_world</div><p class="as">一架菲律宾航空客机11月29日在马尼拉尼诺伊·阿基诺国际机场紧急降落，导致一条跑道临时关闭，部分入境航班备降克拉克国际机场。事件未造成人员伤亡。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.chinanews.com.cn/gj/2026/11-29/10739687.shtml" target="_blank" rel="noopener"><span class="at">日媒曝高市早苗涉嫌违规收受政治献金</span><div class="by">chinanews_world</div><p class="as">日本《周刊文春》报道，首相高市早苗担任代表的自民党支部曾接受同一集团旗下4家公司总额3000万日元的政治献金，涉嫌以分散捐款方式规避法律限制。高市早苗此前已多次因政治资金问题受质疑。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.chinanews.com.cn/gj/2026/11-29/10739626.shtml" target="_blank" rel="noopener"><span class="at">外媒关注中国经济持续向好多个积极信号</span><div class="by">chinanews_world</div><p class="as">全球媒体聚焦中国经济近期出现的积极信号，包括制造业PMI回升、消费市场回暖等。外媒认为中国稳增长政策效果逐步显现，为全球经济复苏注入信心。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.chinanews.com.cn/gj/2026/11-29/10739757.shtml" target="_blank" rel="noopener"><span class="at">美国杜立特突袭者协会董事冀以“杜立特情谊”促美中友谊</span><div class="by">chinanews_world</div><p class="as">美国杜立特突袭者协会荣誉队员马修·科尔曼在北京表示，希望以“杜立特情谊”为纽带推动美中人民相知相亲，促进两国友谊发展。杜立特突袭是二战期间中美合作的历史象征。</p><span class="more">阅读全文 →</span></a></div><div class="colophon"><a href="#page-1">← 返回头版</a><a href="../archive.html">往期 →</a></div></div><div class="sheet" id="page-6"><div class="peel" title="回到顶部"></div><div class="pagehead"><h2>🇨🇳 国内时政</h2><span class="ed">第 6 版 / 共 12 版</span></div><div class="columns"><a class="art" href="https://www.chinanews.com.cn/gn/2026/11-30/10739877.shtml" target="_blank" rel="noopener"><span class="at">习近平向联合国教科文组织第21届非遗大会致贺信</span><div class="by">chinanews_china</div><p class="as">11月30日，国家主席习近平向联合国教科文组织第21届非物质文化遗产大会致贺信，强调保护非遗对促进文明交流互鉴的重要意义，并介绍中国非遗保护经验。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.chinanews.com.cn/gn/2026/11-30/10739834.shtml" target="_blank" rel="noopener"><span class="at">《习近平的文化情缘》土耳其语版在土耳其播出</span><div class="by">chinanews_china</div><p class="as">由中央广播电视总台制作的专题片《习近平的文化情缘》土耳其语版在伊斯坦布尔举办启播活动，将在土耳其第一电视台等30多家主流媒体播出，展示中国文化魅力。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.chinanews.com.cn/gn/2026/11-29/10739751.shtml" target="_blank" rel="noopener"><span class="at">莫高义当选云南省委书记</span><div class="by">chinanews_china</div><p class="as">中共云南省委十二届一次全会选举莫高义为省委书记，刘奇凡、刘洪建为省委副书记。新一届省委领导班子产生，为云南未来五年发展提供组织保障。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.chinanews.com.cn/gn/2026/11-29/10739731.shtml" target="_blank" rel="noopener"><span class="at">罗文当选河北省委书记</span><div class="by">chinanews_china</div><p class="as">11月29日，中国共产党河北省第十一届委员会第一次全体会议选举罗文为省委书记。河北省委领导班子完成换届，为推进京津冀协同发展提供保障。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.chinanews.com.cn/gn/2026/11-29/10739750.shtml" target="_blank" rel="noopener"><span class="at">良法善治·回响｜把法律交给人民</span><div class="by">chinanews_china</div><p class="as">文章通过两个具体瞬间展现法治宣传教育的成效，强调把法律交给人民是法治建设的基础。文章旨在推动全社会尊法学法守法用法。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.chinanews.com.cn/gn/2026/11-29/10739737.shtml" target="_blank" rel="noopener"><span class="at">从一粒稻米起，如何讲述万年前的浙江？</span><div class="by">chinanews_china</div><p class="as">浙江金华浦江的考古发现揭示约一万年前先民试种水稻，为研究农业起源和中华文明提供重要实证。文章探讨如何用稻米故事展现浙江深厚历史文化。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.chinanews.com.cn/gn/2026/11-30/10739831.shtml" target="_blank" rel="noopener"><span class="at">外媒关注中国粮食丰收与农业科技创新</span><div class="by">chinanews_china</div><p class="as">人民日报海外版报道，外媒关注中国粮食丰收和农业科技创新，认为中国“粮”方不仅保障自身粮食安全，也为世界粮食安全做出贡献。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.chinanews.com.cn/gn/2026/11-30/10739836.shtml" target="_blank" rel="noopener"><span class="at">明天起，这些新规将影响你的生活</span><div class="by">chinanews_china</div><p class="as">一批新规将于12月1日起施行，涉及多个民生领域。文章整理了新规要点，提醒公众关注对生活的影响。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.chinanews.com.cn/gn/2026/11-29/10739734.shtml" target="_blank" rel="noopener"><span class="at">中国青少年科技教育工作者协会发布首个五年规划</span><div class="by">chinanews_china</div><p class="as">中国青少年科技教育工作者协会发布“十五五”发展规划（2026—2030年），提出“赋能成长、点燃梦想”核心理念，迎接智能时代，推动青少年科技教育发展。</p><span class="more">阅读全文 →</span></a></div><div class="colophon"><a href="#page-1">← 返回头版</a><a href="../archive.html">往期 →</a></div></div><div class="sheet" id="page-7"><div class="peel" title="回到顶部"></div><div class="pagehead"><h2>💰 财经商业</h2><span class="ed">第 7 版 / 共 12 版</span></div><div class="columns"><a class="art" href="https://www.chinanews.com.cn/cj/2026/11-30/10739850.shtml" target="_blank" rel="noopener"><span class="at">11月30日央行开展10835亿元隔夜逆回购操作</span><div class="by">chinanews_finance</div><p class="as">中国人民银行11月30日以固定利率、数量招标方式开展10835亿元隔夜逆回购操作，全额满足一级交易商需求，旨在维护银行体系流动性合理充裕。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.chinanews.com.cn/cj/2026/11-30/10739868.shtml" target="_blank" rel="noopener"><span class="at">A股周一开盘：超3200只个股飘红，沪指低开深指高开</span><div class="by">chinanews_finance</div><p class="as">11月30日A股周一开盘，超3200只个股上涨。沪指低开、深指高开，半导体、通信设备、能源设备上涨，农业、石油天然气、银行下跌。市场关注融资保证金下调带来的流动性变化。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.chinanews.com.cn/cj/2026/11-30/10739864.shtml" target="_blank" rel="noopener"><span class="at">国家统计局：11月份制造业采购经理指数有所回升</span><div class="by">chinanews_finance</div><p class="as">国家统计局发布11月中国采购经理指数，制造业PMI有所回升。首席统计师霍丽慧解读称，供需两端均有改善，企业信心增强，经济运行延续恢复态势。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.chinanews.com.cn/cj/2026/11-30/10739848.shtml" target="_blank" rel="noopener"><span class="at">23只ETF集中获批，权益类产品供给提速</span><div class="by">chinanews_finance</div><p class="as">23只ETF产品近期集中获批，包括10只科创创业半导体ETF、7只沪深港算力ETF和6只中证航运ETF。权益类产品供给提速，为投资者提供更多配置工具。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.chinanews.com.cn/cj/2026/11-30/10739842.shtml" target="_blank" rel="noopener"><span class="at">11月30日人民币对美元中间价报6.7080，下调5个基点</span><div class="by">chinanews_finance</div><p class="as">中国外汇交易中心公布，11月30日银行间外汇市场人民币汇率中间价为1美元对人民币6.7080元，较前一交易日下调5个基点。人民币汇率保持基本稳定。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.chinanews.com.cn/cj/2026/11-30/10739874.shtml" target="_blank" rel="noopener"><span class="at">个税收入前10个月增长22.9%，超2025年全年规模</span><div class="by">chinanews_finance</div><p class="as">财政部数据显示，今年前10个月全国个人所得税收入16428亿元，同比增长22.9%，已超2025年全年。个税高增长主要源于就业和居民收入改善，以及对高收入群体征管加强。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.chinanews.com.cn/cj/2026/11-29/10739557.shtml" target="_blank" rel="noopener"><span class="at">大额存单新规来了：起存门槛降至10万</span><div class="by">chinanews_finance</div><p class="as">央行11月27日出台新版《大额存单管理办法》，将起存门槛降低至10万元。新规旨在降低投资门槛、拓宽居民理财渠道，对普通储户更加友好。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.chinanews.com.cn/cj/2026/11-29/10739541.shtml" target="_blank" rel="noopener"><span class="at">央企专业化整合再提速：1100余个项目涉资产近7万亿</span><div class="by">chinanews_finance</div><p class="as">央企专业化整合提速，涉及1100余个项目、资产规模近7万亿元。整合旨在优化国有资本布局，提升央企核心竞争力，服务国家战略。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.chinanews.com.cn/cj/2026/11-29/10739524.shtml" target="_blank" rel="noopener"><span class="at">海南自贸港政策能“同时享、组合用”</span><div class="by">chinanews_finance</div><p class="as">海南全岛封关运作即将满一年，官员表示推动政策从制度文本走向产业场景，企业可同时享受多项优惠政策并组合使用，为自贸港建设吸引投资。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.chinanews.com.cn/cj/2026/11-29/10739666.shtml" target="_blank" rel="noopener"><span class="at">南宁集中推介25幅地块，释放投资机遇</span><div class="by">chinanews_finance</div><p class="as">南宁市房地产招商引资暨土地出让推介会集中推介25幅地块，总面积约1762亩，吸引近50家企业参加，释放房地产投资机遇，稳定市场预期。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.chinanews.com.cn/cj/2026/11-29/10739643.shtml" target="_blank" rel="noopener"><span class="at">平陆运河流量如何变成广西产业增量？</span><div class="by">chinanews_finance</div><p class="as">广西党代会上，平陆运河成为热议话题。文章分析一条运河的流量如何转化为产业增量，探讨其在西部陆海新通道中的枢纽作用和对区域经济的带动效应。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.chinanews.com.cn/cj/2026/11-29/10739762.shtml" target="_blank" rel="noopener"><span class="at">四川阿坝县文旅推介走进广州，对接大湾区客源市场</span><div class="by">chinanews_finance</div><p class="as">四川阿坝县以独立城市文旅品牌形象在广州推介，对接粤港澳大湾区客源市场，加快推进“川甘青结合部生态文化旅游目的地”建设。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.chinanews.com.cn/cj/2026/11-29/10739577.shtml" target="_blank" rel="noopener"><span class="at">新疆布尔津县赴穗招商引资推介</span><div class="by">chinanews_finance</div><p class="as">新疆阿勒泰地区布尔津县在广州举行招商引资推介会，向粤港澳大湾区企业发出投资邀约，搭建粤新政企对接平台，推动“童话边城”产业升级。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.chinanews.com.cn/cj/2026/11-29/10739600.shtml" target="_blank" rel="noopener"><span class="at">佛山高铁新城“电网主动脉”盾构始发掘进</span><div class="by">chinanews_finance</div><p class="as">佛山220千伏城北输变电线路通道建设工程1号井盾构机始发，标志工程全面转入地下掘进阶段。该项目将为佛山高铁新城提供稳定电力支撑。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.chinanews.com.cn/cj/2026/11-29/10739763.shtml" target="_blank" rel="noopener"><span class="at">中俄经贸往来升温，专家建议延伸产业链合作</span><div class="by">chinanews_finance</div><p class="as">俄罗斯会展企业ITE集团CEO在广州表示，中国汽车、智能手机、工程机械等已从俄罗斯进口“备选”变为“默认选项”。专家建议中俄延伸产业链合作，深化经贸关系。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.chinanews.com.cn/cj/2026/11-29/10739725.shtml" target="_blank" rel="noopener"><span class="at">3小时演出撬动72小时消费，北京冬日演艺经济火了</span><div class="by">chinanews_finance</div><p class="as">北京冬日演艺经济掀起消费热浪，体感近0℃仍有观众排队打卡、跨城看演出、商圈过夜，3小时演出能撬动72小时消费，成为拉动内需的新亮点。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.chinanews.com.cn/cj/2026/11-29/10739686.shtml" target="_blank" rel="noopener"><span class="at">北京亦庄OPC超级派举办，打造AI创造力嘉年华</span><div class="by">chinanews_finance</div><p class="as">北京亦庄OPC超级派暨iCAN2026全国总决赛举办，以“AI派生万物”为主题，集生态论坛、全国总决赛、AI黑客松、创造力街区于一体，推动全域人工智能之城建设。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.chinanews.com.cn/cj/2026/11-30/10739825.shtml" target="_blank" rel="noopener"><span class="at">建设银行举办2026年私人银行专业技能竞赛</span><div class="by">chinanews_finance</div><p class="as">中国建设银行11月26日举办“奋进十五五建功新时代”2026年私人银行专业技能竞赛全国总决赛，董事长张金良等出席并为获奖者颁奖，展示私人银行服务能力。</p><span class="more">阅读全文 →</span></a></div><div class="colophon"><a href="#page-1">← 返回头版</a><a href="../archive.html">往期 →</a></div></div><div class="sheet" id="page-8"><div class="peel" title="回到顶部"></div><div class="pagehead"><h2>🚀 创业与产品</h2><span class="ed">第 8 版 / 共 12 版</span></div><div class="columns"><a class="art" href="https://techcrunch.com/2026/11/29/indias-astrobase-raises-75m-to-build-spacex-style-reusable-rockets/" target="_blank" rel="noopener"><span class="at">印度火箭创业公司Astrobase融资7500万美元，打造可回收火箭</span><div class="by">techcrunch</div><p class="as">印度班加罗尔初创公司Astrobase融资7500万美元，建造类似SpaceX的可回收火箭。该公司计划2029年实现首次轨道发射，采用与SpaceX Raptor相同燃烧循环的发动机。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://techcrunch.com/2026/11/29/rocket-an-indian-rival-to-lovable-and-replit-is-shutting-down/" target="_blank" rel="noopener"><span class="at">印度vibe-coding初创公司Rocket将于12月31日关闭</span><div class="by">techcrunch_ai</div><p class="as">获Accel和Salesforce Ventures支持的印度vibe-coding初创公司Rocket宣布将于12月31日关闭。公司称CEO患病导致投资者取消一轮融资，另有报道提及收入不一致问题。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.producthunt.com/products/context-dev" target="_blank" rel="noopener"><span class="at">Context.dev推出Scholar Search，从模糊记忆寻找研究论文</span><div class="by">producthunt</div><p class="as">Context.dev推出Scholar Search产品，帮助用户从模糊记忆出发查找研究论文。该工具利用AI理解自然语言查询，提升学术检索效率。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.finalist.works/iphone-duo-planner/?utm_source=df-nov-2026" target="_blank" rel="noopener"><span class="at">Finalist：一款纸质感规划应用赞助Daring Fireball</span><div class="by">daring_fireball</div><p class="as">独立开发者Slaven Radic开发的Finalist是一款受纸张规划器启发的应用，适用于iPhone、iPad和Mac。近期推出iPhone Duo版本，主打双设备协同规划体验。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.ign.com/articles/save-on-drones-cameras-and-more-during-djis-cyber-monday-sale" target="_blank" rel="noopener"><span class="at">DJI 2026网络星期一大促：无人机和运动相机优惠</span><div class="by">ign</div><p class="as">DJI开启2026网络星期一大促，Osmo Pocket 3、DJI Flip等无人机和运动相机产品降价销售，为创作者提供入手机会。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://techcrunch.com/2026/11/29/quieton-4-noise-cancellation-buds-work-well-in-indias-loud-surroundings-but-i-have-one-big-gripe/" target="_blank" rel="noopener"><span class="at">QuietOn 4降噪耳塞在印度嘈杂环境表现良好</span><div class="by">techcrunch</div><p class="as">TechCrunch测评QuietOn 4降噪耳塞，在印度嘈杂环境中降噪效果不错，但认为超过300美元的定价偏高。这款产品主打睡眠和专注场景。</p><span class="more">阅读全文 →</span></a></div><div class="colophon"><a href="#page-1">← 返回头版</a><a href="../archive.html">往期 →</a></div></div><div class="sheet" id="page-9"><div class="peel" title="回到顶部"></div><div class="pagehead"><h2>🎮 游戏</h2><span class="ed">第 9 版 / 共 12 版</span></div><div class="columns"><a class="art" href="https://www.gcores.com/articles/222175" target="_blank" rel="noopener"><span class="at">专访《韵律源点》开发团队：在音乐与故事之间寻找“韵律”的可能性</span><div class="by">gcores</div><p class="as">机核专访音乐游戏《Arcaea韵律源点》开发团队，探讨该作近十年如何在三维立体音符轨道、丰富音乐风格和与歌曲角色紧密相连的故事之间实现融合，拓展音游表达边界。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.gcores.com/articles/222896" target="_blank" rel="noopener"><span class="at">借助PSSR2，PS5 Pro越狱主机实现4K120帧游玩《GTA6》</span><div class="by">gcores</div><p class="as">自制软件开发者Sword利用解密游戏文件，在越狱的PS5 Pro上突破R星原本的30帧上限，成功以4K120帧运行《GTA6》。演示显示驾驶汽车高速行驶效果良好。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.gcores.com/articles/222895" target="_blank" rel="noopener"><span class="at">《我带过的最差一届》销量突破百万</span><div class="by">gcores</div><p class="as">游戏工作室顽核社宣布，支持最多8人联机的非对称派对游戏《我带过的最差一届》销量突破一百万份。该作从Steam新品节夺冠到正式发售，获得玩家广泛好评。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.eurogamer.net/runescape-developer-jagex-confirms-data-breach-urges-players-to-change-their-passwords-asap" target="_blank" rel="noopener"><span class="at">RuneScape开发商Jagex确认数据泄露，敦促玩家修改密码</span><div class="by">eurogamer</div><p class="as">《RuneScape》开发商Jagex确认发生数据泄露，暴露了玩家电子邮件地址等个人信息。公司敦促玩家尽快修改密码，并加强账户安全措施。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.eurogamer.net/assassins-creed-black-flag-resynced-treasure-hunt-500000" target="_blank" rel="noopener"><span class="at">育碧在加勒比海埋下价值50万美元宝藏，联动《刺客信条：黑旗》</span><div class="by">eurogamer</div><p class="as">育碧在加勒比海某处埋下价值50万美元的真实宝箱，挑战《刺客信条：黑旗》粉丝参与寻宝活动。该活动为游戏宣传造势，吸引玩家现实互动。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.eurogamer.net/star-wars-orca-leaked-footage-ea-cancelled-ragtag" target="_blank" rel="noopener"><span class="at">泄露视频显示EA取消的开放世界星战游戏Orca</span><div class="by">eurogamer</div><p class="as">网上流传的视频显示EA曾开发的开放世界星战游戏Orca（前身为Ragtag）的游戏画面。该项目已被取消，泄露让玩家得以一窥未面世之作。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.eurogamer.net/gta-6-fidelity-design-beauty" target="_blank" rel="noopener"><span class="at">GTA6：当逼真度成为游戏设计</span><div class="by">eurogamer</div><p class="as">Eurogamer评论认为《GTA6》展示了当视觉逼真度本身成为游戏设计元素的可能性，探讨高保真画面如何影响游戏体验和玩家审美。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.eurogamer.net/cyberboi-build-a-rocket-boy-mindseye-lawsuit-home" target="_blank" rel="noopener"><span class="at">YouTuber被《MindsEye》开发商起诉，称即使胜诉也可能失去家园</span><div class="by">eurogamer</div><p class="as">一位YouTuber被《MindsEye》开发商Build a Rocket Boy起诉，他声称即使赢得诉讼也可能因法律费用失去住所。事件引发对游戏评测自由与法律风险的讨论。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.eurogamer.net/supermassive-games-unannounced-psychological-horror-job-listing" target="_blank" rel="noopener"><span class="at">Supermassive招聘信息透露未公布心理恐怖新作</span><div class="by">eurogamer</div><p class="as">Supermassive Games的招聘信息显示，该工作室正在开发一款未公布的心理恐怖冒险游戏。尽管之前有传言其放弃恐怖类型，但新项目表明其仍深耕该领域。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.ign.com/articles/red-dead-redemption-2-reaches-new-steam-player-peak-as-rockstar-fans-await-gta-6-pc-port" target="_blank" rel="noopener"><span class="at">《荒野大镖客2》Steam玩家峰值创新高，粉丝期待GTA6 PC版</span><div class="by">ign</div><p class="as">在Rockstar粉丝等待GTA6 PC版公布之际，《荒野大镖客2》在Steam上达到新的玩家峰值。这显示玩家对Rockstar开放世界游戏持续热情。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.ign.com/articles/destiny-2-humble-bundle-black-friday-deal" target="_blank" rel="noopener"><span class="at">Humble Bundle黑色星期五《命运2》扩充包合集仅17美元</span><div class="by">ign</div><p class="as">Humble Bundle推出《命运2》黑色星期五促销，包含9个扩展包和DLC，包括Renegades和The Final Shape，仅售17美元，性价比突出。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.ign.com/articles/todd-howard-promises-the-elder-scrolls-6-sentinel-progress-is-moving-at-a-really-good-clip-says-bethesda-is-where-it-planned-to-be" target="_blank" rel="noopener"><span class="at">Todd Howard称《上古卷轴6：哨兵》开发进度良好</span><div class="by">ign</div><p class="as">Bethesda总监Todd Howard表示，《上古卷轴6：哨兵》开发进展“非常顺利”，团队已达到规划节点。尽管未透露更多细节，但给粉丝带来信心。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.zhihu.com/question/2109968176154988602" target="_blank" rel="noopener"><span class="at">《黑神话：悟空》制作人发文：未来娱乐只剩超级IP和私人定制</span><div class="by">zhihu_hot</div><p class="as">《黑神话：悟空》制作人发表长文，认为未来娱乐内容将分化为超级IP和私人定制两类，中间形态内容可能逐渐消失，引发业内讨论。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.gcores.com/radios/222884" target="_blank" rel="noopener"><span class="at">看BLG夺冠治愈坏情绪，玩《团战经理2》治愈低血压</span><div class="by">gcores</div><p class="as">机核电台节目讨论BLG夺冠带来的情绪价值，以及《团战经理2》等游戏体验，同时为游戏制作人活动做宣传。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.gcores.com/radios/222592" target="_blank" rel="noopener"><span class="at">读书节目《虚拟偶像爱朵露》Vol.1上线</span><div class="by">gcores</div><p class="as">机核读书节目开始解读威廉·吉布森赛博朋克作品《虚拟偶像爱朵露》，探讨技术奇点前的人类社会状态和虚拟偶像主题。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.gcores.com/radios/222892" target="_blank" rel="noopener"><span class="at">玩游戏最爽的是在游戏里当日子人？</span><div class="by">gcores</div><p class="as">机核视频播客音频版讨论玩家喜欢在游戏里过日子的现象，探讨模拟生活类游戏的魅力与玩家心理。</p><span class="more">阅读全文 →</span></a></div><div class="colophon"><a href="#page-1">← 返回头版</a><a href="../archive.html">往期 →</a></div></div><div class="sheet" id="page-10"><div class="peel" title="回到顶部"></div><div class="pagehead"><h2>🎬 文化娱乐</h2><span class="ed">第 10 版 / 共 12 版</span></div><div class="columns"><a class="art" href="https://www.zhihu.com/question/2109645263338054421" target="_blank" rel="noopener"><span class="at">俄剧《斯大林》播出，引发评价争议</span><div class="by">zhihu_hot</div><p class="as">俄剧《斯大林》播出后引发关注，观众对其历史叙事和人物塑造评价不一。该剧试图展现斯大林复杂形象，但存在争议。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.zhihu.com/question/2110108915320841136" target="_blank" rel="noopener"><span class="at">霍启山晒与娜然合影官宣恋情</span><div class="by">zhihu_hot</div><p class="as">霍启山在社交媒体晒出与演员娜然的合影，官宣恋情，引发网友热议和祝福。两人此前曾传出绯闻。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.zhihu.com/question/2109963313882861703" target="_blank" rel="noopener"><span class="at">南开大学“过日子课”走红，近3000名大学生比拼刷墙做饭</span><div class="by">zhihu_hot</div><p class="as">南开大学开设劳动教育课程，教授刷墙、做饭等生活技能，近3000名大学生参与。该课程走红网络，引发关于劳育课程价值的讨论。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.zhihu.com/question/2100908333041559516" target="_blank" rel="noopener"><span class="at">高校校医院流程仓促筛查流于形式引关注</span><div class="by">zhihu_hot</div><p class="as">有新生反映高校校医院普遍存在流程仓促、筛查流于形式等问题，引发对校医院服务质量和医疗资源配置的讨论。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.zhihu.com/question/2110493581592848260" target="_blank" rel="noopener"><span class="at">男篮世预赛：中国男篮加时100-101惜败黎巴嫩</span><div class="by">zhihu_hot</div><p class="as">男篮世预赛中国男篮加时100-101负于黎巴嫩，李弘权30分，周琦21分15篮板。比赛过程激烈，中国队在加时赛中遗憾失利。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.zhihu.com/question/2104466246834054108" target="_blank" rel="noopener"><span class="at">曼联今夏1.7亿引援3中场放走卡塞米罗，开局10轮8分遭批评</span><div class="by">zhihu_hot</div><p class="as">曼联今夏投入1.7亿引进3名中场并放走卡塞米罗，但开局10轮仅积8分，主教练卡里克下课。球迷和媒体分析管理层失误根源。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.zhihu.com/question/2109463374316820029" target="_blank" rel="noopener"><span class="at">董路称投入5800万在足球小将项目，民间青训如何平衡投入产出</span><div class="by">zhihu_hot</div><p class="as">董路称从监控录像发掘万项，共投入5800万在足球小将项目。引发关于民间青训投入产出平衡的讨论。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://marginalrevolution.com/marginalrevolution/2026/11/first-blood-drawn.html?utm_source=rss&amp;utm_medium=rss&amp;utm_campaign=first-blood-drawn" target="_blank" rel="noopener"><span class="at">国际象棋：Sindarov先拔头筹，Gukesh面临压力</span><div class="by">marginal_revolution</div><p class="as">在一场国际象棋比赛中，Sindarov凭借Gukesh在第31步Qd2的失误取得领先，目前领先1分，给Gukesh带来巨大压力。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://marginalrevolution.com/marginalrevolution/2026/11/mike-love-rip.html?utm_source=rss&amp;utm_medium=rss&amp;utm_campaign=mike-love-rip" target="_blank" rel="noopener"><span class="at">Mike Love逝世</span><div class="by">marginal_revolution</div><p class="as">据报道，Mike Love去世。他是海滩男孩乐队成员，对摇滚音乐有重要影响。Marginal Revolution博客发文悼念。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.chinanews.com.cn/gj/2026/11-29/10739530.shtml" target="_blank" rel="noopener"><span class="at">巴西帕尔梅拉斯第四次夺得南美解放者杯冠军</span><div class="by">chinanews_world</div><p class="as">巴西帕尔梅拉斯队1比0击败阿根廷拉普拉塔大学生队，第四次夺得南美解放者杯冠军，巩固其在南美足坛的地位。</p><span class="more">阅读全文 →</span></a></div><div class="colophon"><a href="#page-1">← 返回头版</a><a href="../archive.html">往期 →</a></div></div><div class="sheet" id="page-11"><div class="peel" title="回到顶部"></div><div class="pagehead"><h2>💬 观点·社论</h2><span class="ed">第 11 版 / 共 12 版</span></div><div class="columns"><a class="art" href="https://www.zhihu.com/question/2110361214081618275" target="_blank" rel="noopener"><span class="at">张朝阳称庆幸搜狐没做大模型，钱烧不完</span><div class="by">zhihu_hot</div><p class="as">搜狐CEO张朝阳再次表示，有点庆幸搜狐没有入局大模型，因为这个钱是烧不完的。他认为对搜狐而言不参与大模型竞争是合理选择，引发对互联网企业AI战略的讨论。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.zhihu.com/question/2109699944902926920" target="_blank" rel="noopener"><span class="at">蔚来李斌称“速成车”标签是对中国智能电动汽车创新的污名化</span><div class="by">zhihu_hot</div><p class="as">蔚来CEO李斌表示，“速成车”标签是对中国智能电动汽车产业多年创新的污名化。该言论引发关于中国新能源汽车发展模式和质量争议的讨论。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.zhihu.com/question/2110101769749636540" target="_blank" rel="noopener"><span class="at">马斯克称SpaceX市值有望达到全球经济100万倍</span><div class="by">zhihu_hot</div><p class="as">马斯克在社交媒体喊话员工拿稳SpaceX股票，称其市值有望达到全球经济100万倍。这一天文数字式估值引发对其真实性和逻辑的广泛质疑。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.chinanews.com.cn/cj/2026/11-29/10739505.shtml" target="_blank" rel="noopener"><span class="at">金观平：稳资本市场就是稳发展大局</span><div class="by">chinanews_finance</div><p class="as">评论文章指出，11月27日国务院常务会议对资本市场作出多个历史首次定位和部署，明确使用“国家队”表述，显示稳资本市场就是稳经济、稳发展、稳大局的决心。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://marginalrevolution.com/marginalrevolution/2026/11/can-america-grow-its-way-out-of-debt.html?utm_source=rss&amp;utm_medium=rss&amp;utm_campaign=can-america-grow-its-way-out-of-debt" target="_blank" rel="noopener"><span class="at">美国能靠增长摆脱债务吗？</span><div class="by">marginal_revolution</div><p class="as">Justin Wolfers等经济学家认为美国难以仅靠经济增长摆脱债务，但作者不同意该观点，引用Dynan等人研究称年增长率提高0.5个百分点可显著改善债务轨迹。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.zhihu.com/question/2110074920109720252" target="_blank" rel="noopener"><span class="at">大众汽车与工会薪资谈判2小时即失败，根本原因何在？</span><div class="by">zhihu_hot</div><p class="as">大众汽车与工会薪资谈判仅持续2小时就宣告失败，引发对根本原因的讨论。分析认为双方在成本削减和薪资福利上分歧巨大，背后是电动化转型压力。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.zhihu.com/question/2110347863482017020" target="_blank" rel="noopener"><span class="at">乌克兰军队为孕妇设计专用作战服引争议</span><div class="by">zhihu_hot</div><p class="as">乌克兰军队为孕妇设计专用作战服，称方便其迅速躲避无人机。这一做法引发争议，有观点认为这反映战争残酷，也有人质疑其实际意义和人道问题。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.zhihu.com/question/2110294327440011837" target="_blank" rel="noopener"><span class="at">34米人行横道绿灯仅12秒致残疾人过街身亡，暴露哪些问题？</span><div class="by">zhihu_hot</div><p class="as">一起因人行横道绿灯时间过短导致残疾人过街身亡的事件引发社会关注，讨论如何确定更合理的行人通行时间，保障弱势群体出行安全。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.zhihu.com/question/31000436" target="_blank" rel="noopener"><span class="at">如何评价《潜伏》里的谢若林？</span><div class="by">zhihu_hot</div><p class="as">知乎网友讨论电视剧《潜伏》中谢若林这一角色，分析其性格复杂性和在剧中的象征意义，引发对经典剧集的回顾。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.zhihu.com/question/2108875718805426513" target="_blank" rel="noopener"><span class="at">《两京十五日》中有哪些不合理情节？</span><div class="by">zhihu_hot</div><p class="as">知乎网友讨论小说《两京十五日》中的情节合理性，指出若干逻辑漏洞和历史细节问题，为读者提供解读视角。</p><span class="more">阅读全文 →</span></a><a class="art" href="https://www.zhihu.com/question/62197151" target="_blank" rel="noopener"><span class="at">《查理九世》中有哪些细思恐极的细节？</span><div class="by">zhihu_hot</div><p class="as">知乎网友盘点儿童文学作品《查理九世》中令人细思恐极的细节，回忆阅读体验，引发对童年经典的讨论。</p><span class="more">阅读全文 →</span></a></div><div class="colophon"><a href="#page-1">← 返回头版</a><a href="../archive.html">往期 →</a></div></div><div class="sheet" id="page-12"><div class="peel" title="回到顶部"></div><div class="pagehead"><h2>🎁 Epic 免费游戏</h2><span class="ed">第 12 版 / 共 12 版</span></div><div class="epic"><a href="https://store.epicgames.com/zh-CN/p/firestone-online-idle-rpg-bfd04b" target="_blank" rel="noopener"><img src="https://cdn1.epicgames.com/spt-assets/69576a28f7154fe9a0dce97508da5163/firestone-online-idle-rpg-6j7cs.jpg" alt=""><div class="ec"><div class="et">火之石 – 放置点击英雄RPG</div><div class="em">🎁 免费领取中　截止 2026/12/03 16:00:00　<s>0</s> 免费</div></div></a><a href="https://store.epicgames.com/zh-CN/p/bread-and-fred-1db362" target="_blank" rel="noopener"><img src="https://cdn1.epicgames.com/spt-assets/545b4dd8bb364c12b719268198a93ef3/bread-and-fred-3jnwn.jpg" alt=""><div class="ec"><div class="et">Bread and Fred</div><div class="em">🎁 免费领取中　截止 2026/12/03 16:00:00　<s>¥47.00</s> 免费</div></div></a><a href="https://store.epicgames.com/zh-CN/p/strange-antiquities-e37660" target="_blank" rel="noopener"><img src="https://cdn1.epicgames.com/spt-assets/d0e3b7c3690c485ca7a435d298262ab2/strange-antiquities-1kl5s.png" alt=""><div class="ec"><div class="et">Strange Antiquities</div><div class="em">⏳ 即将免费　截止 2026/12/10 16:00:00　<s>¥56.00</s> 免费</div></div></a></div><div class="colophon"><a href="#page-1">← 返回头版</a><a href="../archive.html">往期 →</a></div></div>
+</div>
+<script>var __weather={data:{"北京": "城市：北京\n当前天气：晴，气温 4°C，体感 -3°C\n风向：东北风 4-5，湿度 53%\n紫外线指数：4，空气质量：78（良）\n\n关键时段预报：\n  8:00（早晨）：晴 1°C 体感°C 东北风1-3\n  12:00（中午）：晴 15°C 体感11°C 西北风1-3\n  15:00（下午）：晴 14°C 体感11°C 西北风3-4\n  18:00（傍晚）：晴 10°C 体感7°C 西北风3-4\n  21:00（夜间）：晴 6°C 体感3°C 北风1-3\n\n生活指数：穿衣：极冷；防晒：中等；洗车：极佳；运动：较好；旅游：较好；感冒：较少发", "上海": "城市：上海\n当前天气：晴，气温 14°C，体感 12°C\n风向：西风 3-4，湿度 62%\n紫外线指数：4，空气质量：65（良）\n\n关键时段预报：\n  8:00（早晨）：晴 12°C 体感14°C 南风1-3\n  12:00（中午）：晴 21°C 体感20°C 南风1-3\n  15:00（下午）：晴 21°C 体感21°C 南风1-3\n  18:00（傍晚）：晴 17°C 体感14°C 南风1-3\n  21:00（夜间）：晴 15°C 体感13°C 南风1-3\n\n生活指数：穿衣：凉；防晒：中等；洗车：极佳；运动：极佳；旅游：较好；感冒：少发", "广州": "城市：广州市\n当前天气：多云，气温 20°C，体感 18°C\n风向：北风 3-4，湿度 64%\n紫外线指数：2，空气质量：58（良）\n\n关键时段预报：\n  8:00（早晨）：晴 16°C 体感19°C 东风1-3\n  12:00（中午）：晴 25°C 体感25°C 东风1-3\n  15:00（下午）：晴 25°C 体感26°C 东南风1-3\n  18:00（傍晚）：晴 22°C 体感25°C 东南风1-3\n  21:00（夜间）：晴 18°C 体感23°C 东南风1-3\n\n生活指数：穿衣：微凉；防晒：弱；洗车：极佳；运动：极佳；旅游：较好；感冒：少发", "深圳": "城市：深圳市\n当前天气：晴，气温 22°C，体感 22°C\n风向：北风 3-4，湿度 64%\n紫外线指数：2，空气质量：63（良）\n\n关键时段预报：\n  8:00（早晨）：晴 19°C 体感24°C 东风1-3\n  12:00（中午）：多云 25°C 体感26°C 东风1-3\n  15:00（下午）：多云 24°C 体感27°C 东风3-4\n  18:00（傍晚）：晴 20°C 体感24°C 东风1-3\n  21:00（夜间）：晴 19°C 体感24°C 东风1-3\n\n生活指数：穿衣：舒适；防晒：弱；洗车：极佳；运动：极佳；旅游：较好；感冒：少发", "成都": "城市：成都市\n当前天气：晴，气温 11°C，体感 9°C\n风向：北风 1-3，湿度 100%\n紫外线指数：4，空气质量：117（轻度污染）\n\n关键时段预报：\n  8:00（早晨）：晴 12°C 体感10°C 西风1-3\n  12:00（中午）：晴 19°C 体感16°C 东南风1-3\n  15:00（下午）：晴 18°C 体感17°C 东北风1-3\n  18:00（傍晚）：晴 16°C 体感16°C 东南风1-3\n  21:00（夜间）：晴 15°C 体感13°C 西风1-3\n\n生活指数：穿衣：冷；防晒：中等；洗车：一般；运动：较好；旅游：尚可；感冒：较少发", "杭州": "城市：杭州市\n当前天气：晴朗，气温 16°C，体感 16°C\n风向：西南偏南 2级，湿度 60%\n紫外线指数：3，空气质量：63（良）\n\n关键时段预报：\n  8:00（早晨）：晴朗 11°C 体感11°C 西南风2级 降水概率6%\n  12:00（中午）：晴朗 21°C 体感21°C 南风3级\n  15:00（下午）：晴朗 24°C 体感24°C 南风2级\n  18:00（傍晚）：晴朗无云 18°C 体感18°C 南风2级 降水概率1%\n  21:00（夜间）：晴朗无云 14°C 体感14°C 西南风1级 降水概率4%\n\n生活指数：穿衣：微凉；防晒：中等；洗车：极佳；运动：极佳；旅游：较好；感冒：少发", "武汉": "城市：武汉市\n当前天气：晴，气温 17°C，体感 16°C\n风向：东南风 3-4，湿度 58%\n紫外线指数：4，空气质量：88（良）\n\n关键时段预报：\n  8:00（早晨）：晴 10°C 体感6°C 东风1-3\n  12:00（中午）：晴 24°C 体感23°C 西南风1-3\n  15:00（下午）：晴 24°C 体感23°C 西南风1-3\n  18:00（傍晚）：晴 17°C 体感16°C 南风1-3\n  21:00（夜间）：晴 11°C 体感11°C 东南风1-3\n\n生活指数：穿衣：微凉；防晒：中等；洗车：极佳；运动：极佳；旅游：较好；感冒：少发", "重庆": "城市：重庆\n当前天气：雾，气温 13°C，体感 12°C\n风向：西北风 3-4，湿度 91%\n紫外线指数：1，空气质量：76（良）\n\n关键时段预报：\n  8:00（早晨）：晴 12°C 体感12°C 西风1-3\n  12:00（中午）：晴 19°C 体感17°C 东南风1-3\n  15:00（下午）：晴 20°C 体感23°C 东北风1-3\n  18:00（傍晚）：晴 19°C 体感18°C 西北风1-3\n  21:00（夜间）：晴 17°C 体感15°C 西北风1-3\n\n生活指数：穿衣：凉；防晒：弱；洗车：较好；运动：较好；旅游：较好；感冒：较少发", "南京": "城市：南京市\n当前天气：晴，气温 13°C，体感 9°C\n风向：东南风 4-5，湿度 56%\n紫外线指数：4，空气质量：77（良）\n\n关键时段预报：\n  8:00（早晨）：晴 11°C 体感10°C 东北风1-3\n  12:00（中午）：晴 22°C 体感19°C 西南风1-3\n  15:00（下午）：晴 23°C 体感21°C 西南风1-3\n  18:00（傍晚）：晴 16°C 体感14°C 西南风1-3\n  21:00（夜间）：晴 13°C 体感11°C 西南风1-3\n\n生活指数：穿衣：冷；防晒：中等；洗车：极佳；运动：极佳；旅游：较好；感冒：较少发", "西安": "城市：西安市\n当前天气：晴，气温 8°C，体感 5°C\n风向：东风 3-4，湿度 61%\n紫外线指数：4，空气质量：124（轻度污染）\n\n关键时段预报：\n  8:00（早晨）：晴 5°C 体感4°C 东南风1-3\n  12:00（中午）：晴 19°C 体感13°C 西南风1-3\n  15:00（下午）：晴 19°C 体感18°C 西南风1-3\n  18:00（傍晚）：晴 14°C 体感13°C 东南风1-3\n  21:00（夜间）：晴 9°C 体感9°C 东北风1-3\n\n生活指数：穿衣：冷；防晒：中等；洗车：一般；运动：较好；旅游：尚可；感冒：较少发", "苏州": "城市：苏州市\n当前天气：晴，气温 15°C，体感 12°C\n风向：南风 4-5，湿度 58%\n紫外线指数：4，空气质量：86（良）\n\n关键时段预报：\n  8:00（早晨）：晴 11°C 体感10°C 东北风1-3\n  12:00（中午）：晴 21°C 体感20°C 南风1-3\n  15:00（下午）：晴 22°C 体感21°C 南风1-3\n  18:00（傍晚）：晴 17°C 体感13°C 东南风1-3\n  21:00（夜间）：晴 13°C 体感10°C 东南风1-3\n\n生活指数：穿衣：凉；防晒：中等；洗车：极佳；运动：极佳；旅游：较好；感冒：少发", "天津": "城市：天津\n当前天气：霾，气温 7°C，体感 3°C\n风向：北风 3-4，湿度 58%\n紫外线指数：1，空气质量：123（轻度污染）\n\n关键时段预报：\n  8:00（早晨）：晴 3°C 体感-1°C 东北风4-5\n  12:00（中午）：晴 12°C 体感9°C 西北风4-5\n  15:00（下午）：晴 13°C 体感12°C 西北风4-5\n  18:00（傍晚）：晴 12°C 体感7°C 西北风4-5\n  21:00（夜间）：晴 7°C 体感3°C 西北风4-5\n\n生活指数：穿衣：很冷；防晒：弱；洗车：一般；运动：一般；旅游：尚可；感冒：较少发", "郑州": "城市：郑州市\n当前天气：晴，气温 14°C，体感 11°C\n风向：北风 1-3，湿度 42%\n紫外线指数：4，空气质量：78（良）\n\n关键时段预报：\n  8:00（早晨）：晴 7°C 体感5°C 东北风1-3\n  12:00（中午）：晴 21°C 体感21°C 西风1-3\n  15:00（下午）：晴 22°C 体感22°C 西南风1-3\n  18:00（傍晚）：晴 18°C 体感16°C 东风1-3\n  21:00（夜间）：晴 13°C 体感11°C 南风1-3\n\n生活指数：穿衣：凉；防晒：中等；洗车：极佳；运动：极佳；旅游：较好；感冒：少发", "长沙": "城市：长沙市\n当前天气：晴，气温 18°C，体感 16°C\n风向：东南风 5-6，湿度 61%\n紫外线指数：4，空气质量：53（良）\n\n关键时段预报：\n  8:00（早晨）：晴 15°C 体感11°C 东南风1-3\n  12:00（中午）：晴 22°C 体感22°C 南风1-3\n  15:00（下午）：晴 23°C 体感24°C 南风1-3\n  18:00（傍晚）：晴 19°C 体感21°C 东南风1-3\n  21:00（夜间）：晴 14°C 体感15°C 东南风1-3\n\n生活指数：穿衣：微凉；防晒：中等；洗车：较好；运动：极佳；旅游：较好；感冒：少发", "东莞": "城市：东莞市\n当前天气：多云，气温 20°C，体感 18°C\n风向：东北风 4-5，湿度 66%\n紫外线指数：2，空气质量：66（良）\n\n关键时段预报：\n  8:00（早晨）：晴 19°C 体感16°C 东北风1-3\n  12:00（中午）：晴 23°C 体感24°C 东北风1-3\n  15:00（下午）：晴 25°C 体感28°C 东风1-3\n  18:00（傍晚）：晴 24°C 体感25°C 东风1-3\n  21:00（夜间）：晴 20°C 体感17°C 东南风1-3\n\n生活指数：穿衣：微凉；防晒：弱；洗车：较好；运动：极佳；旅游：较好；感冒：少发", "青岛": "城市：青岛市\n当前天气：霾，气温 13°C，体感 9°C\n风向：南风 4-5，湿度 65%\n紫外线指数：1，空气质量：127（轻度污染）\n\n关键时段预报：\n  8:00（早晨）：晴 7°C 体感5°C 北风3-4\n  12:00（中午）：晴 16°C 体感13°C 西南风3-4\n  15:00（下午）：晴 16°C 体感14°C 南风3-4\n  18:00（傍晚）：晴 14°C 体感13°C 西南风3-4\n  21:00（夜间）：晴 11°C 体感8°C 南风3-4\n\n生活指数：穿衣：冷；防晒：弱；洗车：一般；运动：一般；旅游：尚可；感冒：较少发", "昆明": "城市：昆明市\n当前天气：晴，气温 9°C，体感 6°C\n风向：西风 3-4，湿度 74%\n紫外线指数：4，空气质量：56（良）\n\n关键时段预报：\n  8:00（早晨）：多云 3°C 体感5°C 西北风3-4\n  12:00（中午）：晴 17°C 体感12°C 西南风3-4\n  15:00（下午）：晴 18°C 体感15°C 西南风3-4\n  18:00（傍晚）：晴 14°C 体感13°C 西南风3-4\n  21:00（夜间）：晴 8°C 体感9°C 西南风3-4\n\n生活指数：穿衣：冷；防晒：中等；洗车：极佳；运动：极佳；旅游：较好；感冒：较少发", "厦门": "城市：厦门市\n当前天气：晴，气温 18°C，体感 16°C\n风向：北风 4-5，湿度 57%\n紫外线指数：4，空气质量：66（良）\n\n关键时段预报：\n  8:00（早晨）：晴 14°C 体感16°C 西风1-3\n  12:00（中午）：晴 21°C 体感23°C 西风1-3\n  15:00（下午）：晴 21°C 体感24°C 南风1-3\n  18:00（傍晚）：晴 19°C 体感17°C 东南风1-3\n  21:00（夜间）：晴 17°C 体感17°C 东南风1-3\n\n生活指数：穿衣：微凉；防晒：中等；洗车：极佳；运动：极佳；旅游：较好；感冒：少发"},cities:["北京", "上海", "广州", "深圳", "成都", "杭州", "武汉", "重庆", "南京", "西安", "苏州", "天津", "郑州", "长沙", "东莞", "青岛", "昆明", "厦门"],default:"北京"}</script>
+<script>
+(function(){
+  var motionQuery=window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)');
+  var reduceMotion=!!(motionQuery&&motionQuery.matches);
+  var fine=window.matchMedia&&window.matchMedia('(pointer:fine)').matches;
+  var root=document.documentElement;
+  var sheets=Array.prototype.slice.call(document.querySelectorAll('.sheet'));
+  sheets.forEach(function(sheet){
+    var peel=sheet.querySelector('.peel');
+    if(peel&&peel.tagName!=='A') peel.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});
+  });
+  function clamp(n,min,max){return Math.max(min,Math.min(max,n));}
+  function storeGet(k,d){try{var v=localStorage.getItem(k);return v===null?d:v;}catch(e){return d;}}
+  function storeSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+  function S(k,c){return {x:0,v:0,t:0,k:k,c:c};}
+  function stepSpring(s,dt){
+    var f=-s.k*(s.x-s.t)-s.c*s.v;
+    s.v+=f*dt;
+    s.x+=s.v*dt;
+  }
+  var controllers=sheets.map(function(sheet,i){
+    sheet.style.willChange='transform';
+    sheet.style.transformStyle='preserve-3d';
+    return {
+      sheet:sheet,index:i,
+      px:.5,py:.4,over:false,
+      rx:S(90,12),
+      ry:S(90,12),
+      rz:S(80,11),
+      ty:S(70,9)
+    };
+  });
+  var intensity=clamp(parseFloat(storeGet('dispatch_settle_intensity_v2','1'))||0,0,2);
+  var drapeIntensity=clamp(parseFloat(storeGet('dispatch_drape_intensity_v7','.25'))||0,0,2);
+  var manualOff=storeGet('dispatch_settle_motion_off_v2','0')==='1';
+  var raf=0,lastFrame=0,lastImpulse=0,hoverProxy=null;
+  var hoverProxySelector='.lead-main,.lead-rest .hl,.index a,.art,.colophon a';
+  var replay=document.querySelector('.settle-replay');
+  var intensityInput=document.querySelector('.settle-intensity');
+  var intensityValue=document.querySelector('.settle-intensity-value');
+  var motionToggle=document.querySelector('.settle-motion');
+  function motionAllowed(){return !reduceMotion&&!manualOff;}
+  function settleOn(){return motionAllowed()&&intensity>0;}
+  function drapeOn(){return motionAllowed()&&fine&&drapeIntensity>0;}
+  function render(c){
+    c.sheet.style.transform='rotateX('+c.rx.x.toFixed(3)+'deg) rotateY('+c.ry.x.toFixed(3)+'deg) rotateZ('+c.rz.x.toFixed(3)+'deg) translateY('+c.ty.x.toFixed(2)+'px)';
+  }
+  function zeroAxis(a){a.x=a.t;a.v=0;}
+  function flatten(c){
+    c.rx.t=0;c.ry.t=0;c.rz.t=0;c.ty.t=0;
+    zeroAxis(c.rx);zeroAxis(c.ry);zeroAxis(c.rz);zeroAxis(c.ty);
+    c.sheet.style.transform='';
+  }
+  function rest(c){
+    zeroAxis(c.rx);zeroAxis(c.ry);zeroAxis(c.rz);zeroAxis(c.ty);
+    if(Math.abs(c.rx.x)>.001||Math.abs(c.ry.x)>.001||Math.abs(c.rz.x)>.001||Math.abs(c.ty.x)>.001)render(c);
+    else c.sheet.style.transform='';
+  }
+  function flattenAll(){if(raf){cancelAnimationFrame(raf);raf=0;}lastFrame=0;controllers.forEach(flatten);}
+  function scheduleSprings(){if(!raf){lastFrame=0;raf=requestAnimationFrame(stepSprings);}}
+  function syncControls(){
+    document.body.classList.toggle('motion-off',!motionAllowed());
+    if(intensityInput) intensityInput.value=String(intensity);
+    if(intensityValue) intensityValue.textContent=intensity.toFixed(1);
+    if(motionToggle){
+      motionToggle.checked=!manualOff&&!reduceMotion;
+      motionToggle.disabled=reduceMotion;
+      motionToggle.title=reduceMotion?'系统已开启减少动态效果':'';
+    }
+    if(replay) replay.disabled=!settleOn();
+    if(!motionAllowed()){
+      root.classList.add('settle-ready');
+      flattenAll();
+    }
+  }
+  function impulse(c,scale){
+    if(!settleOn())return;
+    var sign=c.index%2?-1:1;
+    var I=intensity*(scale==null?1:scale);
+    c.rx.x+=4.2*I*sign;c.rx.v+=-30*I*sign;
+    c.ry.x+=-2.0*I*sign;c.ry.v+=14*I*sign;
+    c.rz.x+=-3.0*I*sign;c.rz.v+=9*I*sign;
+    c.ty.x=-32*I;c.ty.v=0;
+    render(c);
+  }
+  function settleImpulse(targets,scale){
+    if(!targets||!targets.length)return;
+    root.classList.add('settle-ready');
+    if(!settleOn()){if(!motionAllowed())targets.forEach(flatten);return;}
+    lastImpulse=performance.now();
+    targets.forEach(function(c){impulse(c,scale);});
+    scheduleSprings();
+  }
+  function applyDrapeTarget(c){
+    if(drapeOn()&&c.over){
+      c.ry.t=clamp((c.px-.5)*3.4*drapeIntensity,-3.4,3.4);
+      c.rx.t=clamp((c.py-.4)*-2.8*drapeIntensity,-2.8,2.8);
+    }else{
+      c.ry.t=0;c.rx.t=0;
+    }
+  }
+  function axisMoving(a,epsX,epsV){
+    if(Math.abs(a.x-a.t)<epsX&&Math.abs(a.v)<epsV){a.x=a.t;a.v=0;return false;}
+    return true;
+  }
+  function integrate(c,dt){
+    var moving=false,remaining=dt;
+    while(remaining>0){
+      var dtStep=Math.min(remaining,1/120);
+      stepSpring(c.rx,dtStep);stepSpring(c.ry,dtStep);stepSpring(c.rz,dtStep);stepSpring(c.ty,dtStep);
+      remaining-=dtStep;
+    }
+    moving=axisMoving(c.rx,.018,.04)||moving;
+    moving=axisMoving(c.ry,.018,.04)||moving;
+    moving=axisMoving(c.rz,.018,.04)||moving;
+    moving=axisMoving(c.ty,.05,.08)||moving;
+    return moving;
+  }
+  function stepSprings(now){
+    raf=0;
+    if(!motionAllowed()){flattenAll();return;}
+    if(!lastFrame)lastFrame=now;
+    var dt=Math.min((now-lastFrame)/1000,.032);
+    lastFrame=now;
+    var keepGoing=false;
+    controllers.forEach(function(c){
+      applyDrapeTarget(c);
+      var moving=integrate(c,dt);
+      var activeDrape=drapeOn()&&c.over;
+      if(moving||activeDrape){
+        render(c);
+        keepGoing=true;
+      }else{
+        rest(c);
+      }
+    });
+    if(keepGoing)raf=requestAnimationFrame(stepSprings);
+    else lastFrame=0;
+  }
+  function visibleControllers(){
+    var h=window.innerHeight||document.documentElement.clientHeight||0;
+    return controllers.filter(function(c){
+      var r=c.sheet.getBoundingClientRect();
+      return r.bottom>-120&&r.top<h+120;
+    });
+  }
+  function pointInElement(el,e,pad){
+    if(!el)return false;
+    var r=el.getBoundingClientRect(),p=pad||0;
+    if(r.width<=0||r.height<=0)return false;
+    return e.clientX>=r.left-p&&e.clientX<=r.right+p&&e.clientY>=r.top-p&&e.clientY<=r.bottom+p;
+  }
+  function linkAtPoint(e,pad){
+    var links=document.querySelectorAll(hoverProxySelector);
+    for(var i=links.length-1;i>=0;i--) if(pointInElement(links[i],e,pad||4))return links[i];
+    return null;
+  }
+  function setHoverProxy(link){
+    if(hoverProxy&&hoverProxy!==link)hoverProxy.classList.remove('hover-proxy');
+    hoverProxy=link||null;
+    if(hoverProxy)hoverProxy.classList.add('hover-proxy');
+  }
+  function isUiPoint(e){
+    var els=document.querySelectorAll('.city-picker,.physics-controls,.epic');
+    for(var i=0;i<els.length;i++) if(pointInElement(els[i],e,10))return true;
+    return false;
+  }
+  function flattenForUi(){
+    if(raf){cancelAnimationFrame(raf);raf=0;}
+    lastFrame=0;
+    controllers.forEach(function(c){c.over=false;flatten(c);});
+  }
+  function isUiTarget(e){
+    return e.target&&e.target.closest&&!!e.target.closest('.city-picker,.physics-controls,.epic');
+  }
+  if(fine){
+    window.addEventListener('mousemove',function(e){
+      var hoverLink=linkAtPoint(e,6);
+      if(hoverLink){
+        setHoverProxy(hoverLink);
+        flattenForUi();
+        return;
+      }
+      setHoverProxy(null);
+      if(isUiTarget(e)||isUiPoint(e)){
+        flattenForUi();
+        return;
+      }
+      controllers.forEach(function(c){
+        var r=c.sheet.getBoundingClientRect();
+        c.px=(e.clientX-r.left)/r.width;
+        c.py=(e.clientY-r.top)/r.height;
+        c.over=c.px>=-.05&&c.px<=1.05&&c.py>=-.05&&c.py<=1.05;
+      });
+      if(motionAllowed())scheduleSprings();
+    },{passive:true});
+    document.addEventListener('mouseleave',function(){
+      controllers.forEach(function(c){c.over=false;});
+      if(motionAllowed())scheduleSprings();
+    });
+  }
+  document.addEventListener('pointerdown',function(e){
+    if(e.target&&e.target.closest&&e.target.closest('a[href]'))return;
+    var a=linkAtPoint(e,6);
+    if(!a)return;
+    setHoverProxy(a);
+    flattenForUi();
+  },true);
+  document.addEventListener('click',function(e){
+    if(e.defaultPrevented)return;
+    if(e.target&&e.target.closest&&e.target.closest('a[href]'))return;
+    var a=linkAtPoint(e,6);
+    if(!a)return;
+    e.preventDefault();
+    e.stopPropagation();
+    setHoverProxy(a);
+    flattenForUi();
+    if(a.target==='_blank'||e.metaKey||e.ctrlKey||e.shiftKey)window.open(a.href,'_blank','noopener');
+    else window.location.href=a.href;
+  },true);
+  if(intensityInput){
+    intensityInput.addEventListener('input',function(){
+      intensity=clamp(parseFloat(intensityInput.value)||0,0,2);
+      storeSet('dispatch_settle_intensity_v2',String(intensity));
+      syncControls();
+    });
+  }
+  if(motionToggle){
+    motionToggle.addEventListener('change',function(){
+      manualOff=!motionToggle.checked;
+      storeSet('dispatch_settle_motion_off_v2',manualOff?'1':'0');
+      syncControls();
+      if(settleOn())settleImpulse(visibleControllers());
+    });
+  }
+  if(replay)replay.addEventListener('click',function(){settleImpulse(controllers);});
+  window.paperSettle=function(scale){settleImpulse(controllers,scale);};
+  window.setPaperIntensity=function(v){
+    intensity=clamp(parseFloat(v)||0,0,2);
+    storeSet('dispatch_settle_intensity_v2',String(intensity));
+    syncControls();
+  };
+  window.setDrapeIntensity=function(v){
+    drapeIntensity=clamp(parseFloat(v)||0,0,2);
+    storeSet('dispatch_drape_intensity_v7',String(drapeIntensity));
+    if(motionAllowed())scheduleSprings();
+  };
+  if(motionQuery){
+    var onReduceChange=function(e){reduceMotion=!!e.matches;syncControls();if(settleOn())settleImpulse(visibleControllers());};
+    if(motionQuery.addEventListener)motionQuery.addEventListener('change',onReduceChange);
+    else if(motionQuery.addListener)motionQuery.addListener(onReduceChange);
+  }
+  window.addEventListener('scroll',function(){
+    setHoverProxy(null);
+    controllers.forEach(function(c){c.over=false;});
+    if(motionAllowed())scheduleSprings();
+  },{passive:true});
+  syncControls();
+  if(motionAllowed())scheduleSprings();
+  setTimeout(function(){settleImpulse(controllers,1.15);},120);
+  if(typeof __weather!=='undefined'&&__weather.data){
+    var wd=__weather.data,wc=__weather.cities,wdef=__weather.default;
+    var cur=document.querySelector('.city-current');
+    var list=document.querySelector('.city-list');
+    var txt=document.querySelector('.weather-text');
+    if(cur&&list&&txt){
+      var cityPointerHandled=false,ignoreCityDocumentClick=false,cityUserTouched=false;
+      function closeCityList(){list.className='city-list';}
+      function toggleCityList(){
+        list.className=list.className.indexOf('open')>=0?'city-list':'city-list open';
+      }
+      function setCity(c,closeAfter){
+        if(!wd[c])c=wdef;
+        cur.textContent=c;
+        txt.textContent=wd[c];
+        var buttons=list.querySelectorAll('button');
+        for(var j=0;j<buttons.length;j++) buttons[j].className=buttons[j].getAttribute('data-city')===c?'active':'';
+        if(closeAfter!==false)closeCityList();
+      }
+      function markCityPointer(){
+        cityPointerHandled=true;
+        ignoreCityDocumentClick=true;
+        setTimeout(function(){cityPointerHandled=false;ignoreCityDocumentClick=false;},1200);
+      }
+      function skipCityClick(e){
+        if(!cityPointerHandled)return false;
+        e.preventDefault();
+        e.stopPropagation();
+        cityPointerHandled=false;
+        ignoreCityDocumentClick=false;
+        return true;
+      }
+      function pickCity(e){
+        var t=e.target&&e.target.closest?e.target.closest('[data-city]'):e.target;
+        if(!t||!list.contains(t))return;
+        var c=t.getAttribute('data-city');if(!c)return;
+        cityUserTouched=true;
+        setCity(c);
+        try{localStorage.setItem('dispatch_city',c);}catch(e){}
+      }
+      function pickCityAtPoint(e){
+        var buttons=list.querySelectorAll('[data-city]');
+        for(var i=0;i<buttons.length;i++){
+          if(pointInElement(buttons[i],e,2)){
+            var c=buttons[i].getAttribute('data-city');
+            cityUserTouched=true;
+            setCity(c);
+            try{localStorage.setItem('dispatch_city',c);}catch(e){}
+            return true;
+          }
+        }
+        return false;
+      }
+      function handleCityPoint(e){
+        if(e.target&&e.target.closest&&e.target.closest('.city-picker'))return false;
+        if(pointInElement(cur,e,10)){
+          e.preventDefault();
+          e.stopPropagation();
+          flattenForUi();
+          markCityPointer();
+          cityUserTouched=true;
+          toggleCityList();
+          return true;
+        }
+        if(list.className.indexOf('open')>=0&&pickCityAtPoint(e)){
+          e.preventDefault();
+          e.stopPropagation();
+          flattenForUi();
+          markCityPointer();
+          return true;
+        }
+        return false;
+      }
+      document.addEventListener('pointerdown',function(e){
+        if(handleCityPoint(e))return;
+      },true);
+      cur.addEventListener('pointerdown',function(e){
+        e.preventDefault();
+        e.stopPropagation();
+        flattenForUi();
+        markCityPointer();
+        cityUserTouched=true;
+        toggleCityList();
+      });
+      cur.addEventListener('click',function(e){
+        if(skipCityClick(e))return;
+        e.preventDefault();
+        e.stopPropagation();
+        flattenForUi();
+        cityUserTouched=true;
+        toggleCityList();
+      });
+      list.addEventListener('pointerdown',function(e){
+        e.preventDefault();
+        e.stopPropagation();
+        flattenForUi();
+        markCityPointer();
+        pickCity(e);
+      });
+      list.addEventListener('click',function(e){
+        if(skipCityClick(e))return;
+        e.preventDefault();
+        e.stopPropagation();
+        flattenForUi();
+        pickCity(e);
+      });
+      document.addEventListener('pointerdown',function(e){
+        if(e.target&&e.target.closest&&e.target.closest('.city-picker'))return;
+        if(pointInElement(cur,e,10)||pointInElement(list,e,10))return;
+        closeCityList();
+      });
+      document.addEventListener('click',function(e){
+        if(ignoreCityDocumentClick){ignoreCityDocumentClick=false;cityPointerHandled=false;return;}
+        if(e.target&&e.target.closest&&e.target.closest('.city-picker'))return;
+        if(pointInElement(cur,e,10)||pointInElement(list,e,10))return;
+        closeCityList();
+      });
+      var saved=null;
+      try{saved=localStorage.getItem('dispatch_city');}catch(e){}
+      if(saved&&wd[saved]){setCity(saved,false);}
+      else{
+        setCity(wdef,false);
+        fetch('https://ip-api.com/json/?fields=city,regionName&lang=zh-CN')
+          .then(function(r){return r.json();})
+          .then(function(d){
+            if(cityUserTouched)return;
+            var loc=(d.city||'')+(d.regionName||'');
+            for(var i=0;i<wc.length;i++){
+              if(loc.indexOf(wc[i])>=0||wc[i].indexOf(d.city||'__')>=0){
+                setCity(wc[i],false);
+                try{localStorage.setItem('dispatch_city',wc[i]);}catch(e){}
+                break;
+              }
+            }
+          }).catch(function(){});
+      }
+    }
+  }
+})();
+</script>
+</body>
+</html>
